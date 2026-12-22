@@ -25,6 +25,8 @@ workday_lock, workday_cache_lock = threading.Lock(), threading.Lock()
 workday_last = 0.0
 workday_paused: dict[str, float] = {}
 MAX_PAGES = 15
+MCF_LOGO_HOST = "https://static.mycareersfuture.gov.sg/"
+MCF_LOGOS: dict[str, str] = {}  # company -> logo the employer uploaded to MyCareersFuture, filled while fetching
 AGENCY = re.compile(r"recruit|search|randstad|michael page|personnel|manpower|staffing|talent|"
                     r"robert walters|\bhays|jobster|jobline|scientec|persol|allegis|adecco", re.IGNORECASE)
 
@@ -476,7 +478,11 @@ def parse_mcf(item: dict, config: dict) -> Job | None:
     monthly = (pay.get("type") or {}).get("salaryType") == "Monthly"
     salary = monthly_sgd(pay.get("minimum") or 0, pay["maximum"], "SGD", {"SGD": 1}, False) if monthly and pay.get("maximum") else None
     agency = details.get("isPostedOnBehalf") or AGENCY.search(raw)
-    return make_job("mcf", item["uuid"], company_name(raw, config["company_aliases"]), item["title"], details["jobDetailsUrl"],
+    company = company_name(raw, config["company_aliases"])
+    logo = item["postedCompany"].get("logoUploadPath") or ""
+    if raw == posted_by and logo.startswith(MCF_LOGO_HOST):  # an agency's posting carries the agency's logo, not the employer's
+        MCF_LOGOS[company] = logo
+    return make_job("mcf", item["uuid"], company, item["title"], details["jobDetailsUrl"],
                     "Singapore", details["newPostingDate"], salary=salary, agency=bool(agency))
 
 

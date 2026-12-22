@@ -1,142 +1,1933 @@
 {
- "ClickHouse": {
-  "checked": 1797940701.416329,
-  "domain": "clickhouse.com",
-  "file": "7e099f39b84ea795.png"
- },
- "GitLab": {
-  "checked": 1797940701.416329,
-  "domain": "about.gitlab.com",
-  "file": "9d96d9d5b1addd7e.png"
- },
- "Coinbase": {
-  "checked": 1797940701.416329,
-  "domain": "coinbase.com",
-  "file": "f80f21938e5248ec.png"
- },
- "ByteDance": {
-  "checked": 1797940701.416329,
-  "domain": "bytedance.com",
-  "file": "5388bc10736a0eff.png"
- },
- "TikTok": {
-  "checked": 1797940701.416329,
+ "A*Star Research Entities": {
+  "checked": 1797944472.9729705,
   "domain": null
  },
- "Meta": {
+ "A-It Software Services": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "ABeam Consulting": {
+  "checked": 1797941881.3045352,
+  "domain": "abeam.com"
+ },
+ "AI Sound Lab": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "ALBERT": {
+  "checked": 1797944472.9729705,
+  "domain": "albert.com",
+  "file": "72d0166b5707d129.png"
+ },
+ "APL Logistics": {
+  "checked": 1797944472.9729705,
+  "domain": "apllogistics.com",
+  "file": "ee65abb3b8897e7c.png"
+ },
+ "Aaludra Tech Solutions": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Abeam Consulting (Singapore)": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "e8af0fed6e756b6c.jpg",
+  "from": "mycareersfuture"
+ },
+ "Accenture Sg Services": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Access People (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Accord Innovations": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Activate Interactive": {
   "checked": 1797940701.416329,
-  "domain": "facebook.com",
-  "file": "ea3bd73e2b506e00.png"
+  "domain": "activate.sg",
+  "file": "f26a64b8e6b12cea.png"
+ },
+ "Adecco Personnel": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Adobe": {
+  "checked": 1797944472.9729705,
+  "domain": "adobe.com",
+  "file": "ee9021c84f33366b.png"
+ },
+ "Adomita Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Aegis Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Affiliate Group": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Affinidi": {
+  "checked": 1797944472.9729705,
+  "domain": "affinidi.com",
+  "file": "cc010838b9154c18.png"
+ },
+ "Affitor": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Agency for Science, Technology and Research": {
+  "checked": 1797941881.3045352,
+  "domain": "a-star.edu.sg",
+  "file": "bfd79fdb6ee8fba8.png"
+ },
+ "Agoda": {
+  "checked": 1797941024.340255,
+  "domain": "agoda.com",
+  "file": "04cc66d0f3548663.png"
+ },
+ "Aim Global Talent": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Airtrunk Singapore Operating": {
+  "checked": 1797944472.9729705,
+  "domain": null
  },
  "Airwallex": {
   "checked": 1797940701.416329,
   "domain": "airwallex.com",
   "file": "fb5ce3e081fa6f6c.png"
  },
- "OKX": {
-  "checked": 1797940701.416329,
-  "domain": "okx.com",
-  "file": "e341649cb35956a8.png"
- },
- "Databricks": {
-  "checked": 1797940701.416329,
-  "domain": "databricks.com",
-  "file": "2dc010636b9dce91.png"
- },
- "Apple": {
-  "checked": 1797940701.416329,
-  "domain": "apple.com",
-  "file": "3a7bd3e2360a3d29.png"
- },
- "Google": {
-  "checked": 1797940701.416329,
-  "domain": "google.com",
-  "file": "bbdefa2950f49882.png"
- },
- "Twilio": {
-  "checked": 1797940701.416329,
-  "domain": "twilio.com",
-  "file": "89d01c9ba73cb5c4.png"
- },
- "Temporal": {
-  "checked": 1797940701.416329,
+ "Akademeia Technologies": {
+  "checked": 1797944472.9729705,
   "domain": null
  },
- "Supabase": {
-  "checked": 1797940701.416329,
-  "domain": "supabase.com",
-  "file": "4d7594e57f7d03f3.png"
- },
- "Nebius": {
-  "checked": 1797940701.416329,
-  "domain": "nebius.ai",
-  "file": "59719e65a648bd46.png"
- },
- "Grafana Labs": {
-  "checked": 1797940701.416329,
+ "Akkodis Singapore": {
+  "checked": 1797944472.9729705,
   "domain": null
  },
- "Binance": {
-  "checked": 1797940701.416329,
-  "domain": "binance.com",
-  "file": "59bba357145ca539.png"
+ "Alchemy": {
+  "checked": 1797944472.9729705,
+  "domain": "alchemy.com",
+  "file": "924b68a85ca13710.png"
  },
- "OpenAI": {
-  "checked": 1797940701.416329,
-  "domain": "openai.com",
-  "file": "7d3194f79e645c42.png"
+ "Aleph": {
+  "checked": 1797941881.3045352,
+  "domain": "getaleph.com",
+  "file": "c0d93ea09e20eb4c.png"
  },
- "Cohere": {
-  "checked": 1797940701.416329,
-  "domain": "cohere.ai",
-  "file": "72e8088a05b38ae3.png"
+ "Alibaba": {
+  "checked": 1797941881.3045352,
+  "domain": "alibaba.com",
+  "file": "047364b9be67f665.png"
  },
- "Grab": {
-  "checked": 1797940701.416329,
-  "domain": "grab.com",
-  "file": "234afbd5f044f363.png"
+ "Align Recruitment": {
+  "checked": 1797941881.3045352,
+  "domain": null
  },
- "Motional": {
-  "checked": 1797940701.416329,
-  "domain": "motional.com",
-  "file": "9f8230c43ce398d6.png"
+ "Allegis Group Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
  },
- "Stripe": {
-  "checked": 1797940701.416329,
-  "domain": "stripe.com",
-  "file": "2bed2032ed3d8300.png"
+ "Allium": {
+  "checked": 1797941881.3045352,
+  "domain": null
  },
- "ElevenLabs": {
-  "checked": 1797940701.416329,
-  "domain": "elevenlabs.io"
+ "Allkin Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
  },
- "Snowflake": {
-  "checked": 1797940701.416329,
-  "domain": "snowflake.com",
-  "file": "de5a1adf4fedcce1.png"
+ "Alpaca": {
+  "checked": 1797941881.3045352,
+  "domain": "alpaca.markets",
+  "file": "4de6702c739d8c9e.png"
  },
- "Anthropic": {
+ "AlphaSense": {
   "checked": 1797940701.416329,
-  "domain": "anthropic.com",
-  "file": "c70eca6b0f88f44d.png"
+  "domain": "alpha-sense.com",
+  "file": "68323c1446f37e1a.png"
  },
- "Kong": {
-  "checked": 1797940701.416329,
-  "domain": "konghq.com",
-  "file": "28877ae869af57c7.png"
+ "Alphaeus": {
+  "checked": 1797941881.3045352,
+  "domain": null
  },
- "Randstad": {
-  "checked": 1797940701.416329,
-  "domain": "randstad.com",
-  "file": "af886bf2598756cb.png"
+ "Alternative Funding Group": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Altrocks Tech": {
+  "checked": 1797941881.3045352,
+  "domain": null
  },
  "Amazon": {
   "checked": 1797940701.416329,
   "domain": "amazon.com",
   "file": "cbc62794911ff31b.png"
  },
- "Recruit Express": {
+ "Ambition": {
+  "checked": 1797941881.3045352,
+  "domain": "ambition.com",
+  "file": "5ab02ca2432a47c4.png"
+ },
+ "Ambition Group Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Amlogic Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Amperesand": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Anduril": {
+  "checked": 1797941881.3045352,
+  "domain": "anduril.com",
+  "file": "83ffd663b1caa557.png"
+ },
+ "Anotech Energy Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Anson McCade": {
+  "checked": 1797944472.9729705,
+  "domain": "ansonmccade.com",
+  "file": "eb3bf691b38afdfc.jpg"
+ },
+ "Anthropic": {
   "checked": 1797940701.416329,
+  "domain": "anthropic.com",
+  "file": "c70eca6b0f88f44d.png"
+ },
+ "Apba Tg Human Resource": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "AppLovin": {
+  "checked": 1797941881.3045352,
+  "domain": "applovin.com",
+  "file": "6f76bf69ae6969b3.png"
+ },
+ "Apple": {
+  "checked": 1797940701.416329,
+  "domain": "apple.com",
+  "file": "3a7bd3e2360a3d29.png"
+ },
+ "Argyll Scott Consulting": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Ariston Services": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "dc0c4a0ca785e211.jpg",
+  "from": "mycareersfuture"
+ },
+ "Arize AI": {
+  "checked": 1797941024.340255,
+  "domain": "arize.com",
+  "file": "3f92a0d1453a7b7e.png"
+ },
+ "Arta Finance": {
+  "checked": 1797941881.3045352,
+  "domain": "artafinance.com",
+  "file": "d8b9eed31d8bf4af.png"
+ },
+ "Aryan Solutions": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Ascendion Engineering Solutions Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "2ef5dea66a563093.jpg",
+  "from": "mycareersfuture"
+ },
+ "Asm Front-End Manufacturing Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Asseco": {
+  "checked": 1797941881.3045352,
+  "domain": "asseco.com",
+  "file": "09b1235c97f6d0b0.png"
+ },
+ "AssemblyAI": {
+  "checked": 1797944472.9729705,
+  "domain": "assemblyai.com",
+  "file": "71e6d3836a653d5b.png"
+ },
+ "Assuritz Infosec (Sg)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Astek Singapore Innovation Technology": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Astignes Capital Asia": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Asus Global": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Att Digiverse": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "August": {
+  "checked": 1797944472.9729705,
+  "domain": "itsaugust.co",
+  "file": "c2afdd38565b01f2.png"
+ },
+ "Aurigin Technology": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Autodesk": {
+  "checked": 1797941881.3045352,
+  "domain": "autodesk.com",
+  "file": "320d597682ed208c.png"
+ },
+ "Autodesk Asia": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Avanade": {
+  "checked": 1797944472.9729705,
+  "domain": "avanade.com",
+  "file": "166764bafa8b3695.png"
+ },
+ "Avatar Modern Techno Services": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Avensys Consulting": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "b2240c237e20fb4c.jpg",
+  "from": "mycareersfuture"
+ },
+ "Avepoint Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "5fa0d81937ab008c.jpg",
+  "from": "mycareersfuture"
+ },
+ "Axion Lab": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "BJAK": {
+  "checked": 1797941881.3045352,
+  "domain": "bjak.my",
+  "file": "d0637e7bd559c605.png"
+ },
+ "Balyasny Asset Management L.P": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Base Camp Digital": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Baseten": {
+  "checked": 1797941024.340255,
+  "domain": "baseten.co",
+  "file": "add1d262225075c0.png"
+ },
+ "Basil Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Beathchapman": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Beyondsoft International (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Bgc Group": {
+  "checked": 1797941881.3045352,
+  "domain": "bgcg.com",
+  "file": "7713d4e4e1dd8448.png"
+ },
+ "Binance": {
+  "checked": 1797940701.416329,
+  "domain": "binance.com",
+  "file": "59bba357145ca539.png"
+ },
+ "Biotronik": {
+  "checked": 1797941881.3045352,
+  "domain": "biotronik.com",
+  "file": "ba75ae5b07552d5a.png"
+ },
+ "Bit Complete": {
+  "checked": 1797944472.9729705,
+  "domain": "bitcomplete.io",
+  "file": "ff863ea31ddf98af.png"
+ },
+ "Bizbright Infotech": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Blazecorp": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Blockchain.com": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Blue Ocean Systems Infotech": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Bocom Asia": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Botx Innovation Sg": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Bounteousxaccolite Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Braid Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Business Edge Personnel Services": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Bybit": {
+  "checked": 1797941881.3045352,
+  "domain": "bybit.com",
+  "file": "8c2785d119e0c462.png"
+ },
+ "ByteDance": {
+  "checked": 1797940701.416329,
+  "domain": "bytedance.com",
+  "file": "5388bc10736a0eff.png"
+ },
+ "CLASSIC.COM": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "CORTEX": {
+  "checked": 1797946045.3024166,
+  "domain": null
+ },
+ "Ca (Singapore)": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Cantina": {
+  "checked": 1797941881.3045352,
+  "domain": "cantina.com",
+  "file": "5d55a8a4e42aec8f.png"
+ },
+ "Capgemini": {
+  "checked": 1797941881.3045352,
+  "domain": "capgemini.com",
+  "file": "f55a85b2f2eb0790.png"
+ },
+ "Capgemini Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Careerally": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Carousell": {
+  "checked": 1797944472.9729705,
+  "domain": "carousell.com",
+  "file": "efb95a4edce25ab1.png"
+ },
+ "ChainSecurity": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Cheil Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "ChinaLink Professional Services Co": {
+  "checked": 1797941881.3045352,
+  "domain": "clpsglobal.com",
+  "file": "546b8bd83fbfb543.png"
+ },
+ "Citi": {
+  "checked": 1797941024.340255,
+  "domain": "citi.com",
+  "file": "2ad55da5b6ea629b.png"
+ },
+ "Citibank": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "ClearWatt": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "ClickHouse": {
+  "checked": 1797940701.416329,
+  "domain": "clickhouse.com",
+  "file": "7e099f39b84ea795.png"
+ },
+ "Clickhouse": {
+  "checked": 1797944472.9729705,
+  "domain": "clickhouse.com",
+  "file": "7e099f39b84ea795.png"
+ },
+ "Cloudera": {
+  "checked": 1797941024.340255,
+  "domain": "cloudera.com",
+  "file": "2f265a693b2897f1.png"
+ },
+ "Cmc-Apac": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Coder": {
+  "checked": 1797941024.340255,
+  "domain": "coder.com",
+  "file": "c84a9e3ad144b43d.png"
+ },
+ "Codex Solutions": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Coforge": {
+  "checked": 1797944472.9729705,
+  "domain": "coforge.com",
+  "file": "d67200d6eadbdbeb.png"
+ },
+ "Cognition": {
+  "checked": 1797941024.340255,
+  "domain": "cognition.ai",
+  "file": "ac32f27ba7a1346f.png"
+ },
+ "Cognizant": {
+  "checked": 1797941881.3045352,
+  "domain": "cognizant.com",
+  "file": "86f73dfe7bb6a9e6.png"
+ },
+ "Cognizant Technology Solutions Asia Pacific": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Cohere": {
+  "checked": 1797940701.416329,
+  "domain": "cohere.ai",
+  "file": "72e8088a05b38ae3.png"
+ },
+ "Coinbase": {
+  "checked": 1797940701.416329,
+  "domain": "coinbase.com",
+  "file": "f80f21938e5248ec.png"
+ },
+ "Common Prefix": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Consensus Ai Technology": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Consensys": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Constructor Technology": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Consulguru": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Coretrm": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Coreweave Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Cornerstone Global Partners": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Coupang": {
+  "checked": 1797941024.340255,
+  "domain": "coupang.com",
+  "file": "5b8c59f6fd9839f7.png"
+ },
+ "Cribl": {
+  "checked": 1797944472.9729705,
+  "domain": "cribl.io",
+  "file": "c67846c3f9f1e002.png"
+ },
+ "CrimsonLogic": {
+  "checked": 1797944472.9729705,
+  "domain": "crimsonlogic.com",
+  "file": "7fd237b3c81b5818.png"
+ },
+ "Crimsonlogic": {
+  "checked": 1797944472.9729705,
+  "domain": "crimsonlogic.com"
+ },
+ "Cyberspark.Ai": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Cynapse": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "D L Resources": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "D-Simlab Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "DBS Bank": {
+  "checked": 1797941881.3045352,
+  "domain": "dbs.com",
+  "file": "9a86bd01e65194dd.png"
+ },
+ "DOTC": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "DRW": {
+  "checked": 1797941881.3045352,
+  "domain": "drw.com",
+  "file": "0e9dbf302dc48c67.png"
+ },
+ "Dadaconsultants": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Danaher": {
+  "checked": 1797944472.9729705,
+  "domain": "danaher.com",
+  "file": "35100dc320d02d28.ico"
+ },
+ "Dassault Syst\u00e8mes": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Databricks": {
+  "checked": 1797940701.416329,
+  "domain": "databricks.com",
+  "file": "2dc010636b9dce91.png"
+ },
+ "Datadog": {
+  "checked": 1797941024.340255,
+  "domain": "datadoghq.com",
+  "file": "4d8bd97f03109ac1.png"
+ },
+ "Dbs Bank": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "9a86bd01e65194dd.png",
+  "from": "mycareersfuture"
+ },
+ "Dci Consultants": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Dconstruct Robotics": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Deeeplabs": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Dell Global B.V. (Singapore Branch)": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Dell Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": "dell.com",
+  "file": "3ec4c7b2f77786e5.png"
+ },
+ "Devopslabs": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Dex Digital Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Distru": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Docker": {
+  "checked": 1797941024.340255,
+  "domain": "docker.com",
+  "file": "d548c5b83fa61d8e.png"
+ },
+ "DocsDocs Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Doodle Labs (Sg)": {
+  "checked": 1797941881.3045352,
+  "domain": "doodlelabs.com",
+  "file": "c0797ebdb60354a8.png"
+ },
+ "Drake International (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Drw Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Duotech": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Dymon Asia Capital (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Dynamic Human Capital": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Dynamic Technology Lab": {
+  "checked": 1797944472.9729705,
+  "domain": null,
+  "file": "d1ac7965c1fb93f9.png",
+  "from": "mycareersfuture"
+ },
+ "Dyson": {
+  "checked": 1797944472.9729705,
+  "domain": "dyson.com",
+  "file": "e2bd9c6236a519d4.ico"
+ },
+ "Dyson Operations": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Dzh International": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "EPAM Systems": {
+  "checked": 1797941024.340255,
+  "domain": "epam.com",
+  "file": "666b9f5485e5d89b.jpg"
+ },
+ "Ea Recruitment": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Ecommerce Enablers": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Edulead Investments": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Elastic": {
+  "checked": 1797941024.340255,
+  "domain": "elastic.co",
+  "file": "986051385feae5b9.png"
+ },
+ "ElevenLabs": {
+  "checked": 1797941881.3045352,
+  "domain": "elevenlabs.io",
+  "file": "e853b4e183ed0870.ico"
+ },
+ "Elgo Ai": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Elliott Moss Consulting": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "c77a0727c2ae41f8.png",
+  "from": "mycareersfuture"
+ },
+ "Embed Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Encora Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Entrust": {
+  "checked": 1797941881.3045352,
+  "domain": "entrust.com",
+  "file": "f0228cfdb3c9399a.png"
+ },
+ "Enveritas": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Epam Systems": {
+  "checked": 1797941024.340255,
+  "domain": "epam.com",
+  "file": "666b9f5485e5d89b.jpg"
+ },
+ "Epergne Solutions": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Eps Consultants": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "80f18f52386ed0e9.jpg",
+  "from": "mycareersfuture"
+ },
+ "Ernst & Young Advisory": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "c10d4a5f61d2d6c4.jpg",
+  "from": "mycareersfuture"
+ },
+ "Ernst and Young": {
+  "checked": 1797944472.9729705,
+  "domain": "ey.com",
+  "file": "69a068939dea59f9.png"
+ },
+ "Erp21": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Esp Consulting": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Ethos Search Associates": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Euc Modena": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Evenstamp": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Everpure": {
+  "checked": 1797944472.9729705,
+  "domain": "purestorage.com",
+  "file": "df420c8a5ac84994.png"
+ },
+ "Evolution Recruitment Solutions": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Evonik": {
+  "checked": 1797941881.3045352,
+  "domain": "corporate.evonik.com",
+  "file": "c4a3ec689da94dcf.png"
+ },
+ "Evooq": {
+  "checked": 1797941881.3045352,
+  "domain": "evooq.ch",
+  "file": "20e2da231b6a3e4d.png"
+ },
+ "Evyonic Solutions": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Exa": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Exasoft": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Exasoft Consulting": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Exceltech Computers": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Express": {
+  "checked": 1797946045.3024166,
+  "domain": null
+ },
+ "ExxonMobil": {
+  "checked": 1797944472.9729705,
+  "domain": "exxonmobil.com",
+  "file": "e224e66fb84c63ed.png"
+ },
+ "Exyte Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "FAVSTAR TECH": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Factorial Solutions": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Fastly": {
+  "checked": 1797941881.3045352,
+  "domain": "fastly.com",
+  "file": "0f214b80de91c060.png"
+ },
+ "Fenix One": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Finmechanics": {
+  "checked": 1797944472.9729705,
+  "domain": "finmechanics.com",
+  "file": "5e3d5f8721f79318.png"
+ },
+ "Fireworks AI": {
+  "checked": 1797941881.3045352,
+  "domain": "fireworks.ai",
+  "file": "8d137c58231dbf56.png"
+ },
+ "Firmus Metal International": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Fivetran": {
+  "checked": 1797944472.9729705,
+  "domain": "fivetran.com",
+  "file": "b35a1639496c6390.png"
+ },
+ "Flintex Consulting": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "a2b5c126d41fa7e5.jpg",
+  "from": "mycareersfuture"
+ },
+ "Foodpanda (Delivery Hero)": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Forescout": {
+  "checked": 1797944472.9729705,
+  "domain": "forescout.com",
+  "file": "12339f7650674a5e.png"
+ },
+ "Forescout Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": "forescout.com",
+  "file": "a8a951d428518402.png"
+ },
+ "Fortech Engineering": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Fortra": {
+  "checked": 1797944472.9729705,
+  "domain": "fortra.com",
+  "file": "2390ff6b78747635.png"
+ },
+ "Fpt Asia Pacific": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Fujitsu Asia": {
+  "checked": 1797944472.9729705,
+  "domain": null,
+  "file": "a19436c83d7b8ada.png",
+  "from": "mycareersfuture"
+ },
+ "Funding Societies": {
+  "checked": 1797941881.3045352,
+  "domain": "fundingsocieties.com",
+  "file": "b2756a4fa16aab11.png"
+ },
+ "GEP Worldwide": {
+  "checked": 1797941881.3045352,
+  "domain": "gep.com",
+  "file": "3f6798d5255e545d.png"
+ },
+ "GIC": {
+  "checked": 1797941881.3045352,
+  "domain": "gic.com.sg"
+ },
+ "Geco Asia": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Gemini": {
+  "checked": 1797941881.3045352,
+  "domain": "gemini.com",
+  "file": "5d72436256ada538.png"
+ },
+ "Gientech Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "GitLab": {
+  "checked": 1797940701.416329,
+  "domain": "about.gitlab.com",
+  "file": "9d96d9d5b1addd7e.png"
+ },
+ "Gk Consulting": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Glean": {
+  "checked": 1797941024.340255,
+  "domain": "glean.com",
+  "file": "9ba8bec5d58fb025.png"
+ },
+ "GlobalFoundries": {
+  "checked": 1797941881.3045352,
+  "domain": "globalfoundries.com",
+  "file": "47679f81beb4cebd.png"
+ },
+ "Globalfoundries Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Gmp Recruitment Services (S)": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Gmp Technologies (S)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "GoTo": {
+  "checked": 1797944472.9729705,
+  "domain": "goto.com",
+  "file": "a3cacc8283f848a0.png"
+ },
+ "Goldman Sachs": {
+  "checked": 1797941881.3045352,
+  "domain": "goldmansachs.com",
+  "file": "7105a46cb4c2810f.png"
+ },
+ "Goldman Sachs Services (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Goldtech Resources": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "8f90031993173764.jpg",
+  "from": "mycareersfuture"
+ },
+ "Good Job Creations (Singapore)": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "81668f9775b91ed5.jpg",
+  "from": "mycareersfuture"
+ },
+ "Goodnotes": {
+  "checked": 1797941881.3045352,
+  "domain": "goodnotes.com",
+  "file": "d1ce1002a1bac8e9.png"
+ },
+ "Google": {
+  "checked": 1797940701.416329,
+  "domain": "google.com",
+  "file": "bbdefa2950f49882.png"
+ },
+ "GovStar": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "GovTech": {
+  "checked": 1797941024.340255,
+  "domain": "tech.gov.sg",
+  "file": "156e98a305b03785.png"
+ },
+ "Government Technology Agency": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Gp Network Asia": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Grab": {
+  "checked": 1797940701.416329,
+  "domain": "grab.com",
+  "file": "234afbd5f044f363.png"
+ },
+ "Grafana Labs": {
+  "checked": 1797941881.3045352,
+  "domain": "grafana.com",
+  "file": "81f205e23518938e.png"
+ },
+ "Grain": {
+  "checked": 1797944472.9729705,
+  "domain": null,
+  "file": "2c2240217b64aa2d.png",
+  "from": "mycareersfuture"
+ },
+ "Greenlane": {
+  "checked": 1797946045.3024166,
+  "domain": null
+ },
+ "Grist Labs": {
+  "checked": 1797944472.9729705,
+  "domain": "getgrist.com",
+  "file": "b6bd150eef1bb528.png"
+ },
+ "Grok Build": {
+  "checked": 1797944472.9729705,
+  "domain": "grok.com",
+  "file": "5055208678374599.png"
+ },
+ "Guardsquare": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "H2 Games": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "H2O.ai": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "HCL Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": "hcltech.com",
+  "file": "42e8408652e5b4da.ico"
+ },
+ "HP": {
+  "checked": 1797941881.3045352,
+  "domain": "hp.com",
+  "file": "93969d193161ae6f.png"
+ },
+ "HUD": {
+  "checked": 1797945988.65131,
+  "domain": "hud.so",
+  "file": "78cf4842afe41dcb.png"
+ },
+ "Habitap": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Hakkoda": {
+  "checked": 1797941881.3045352,
+  "domain": "hakkoda.io",
+  "file": "316b75ee1afeedb8.png"
+ },
+ "Ham-Let Singapore Valves And Fittings": {
+  "checked": 1797944472.9729705,
+  "domain": null,
+  "file": "52718affbed5d9dd.jpg",
+  "from": "mycareersfuture"
+ },
+ "Hays Specialist Recruitment": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Hcl Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Helius Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Hewlett-Packard Asia Pacific": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "HeyGen": {
+  "checked": 1797944472.9729705,
+  "domain": "heygen.com",
+  "file": "5ffdc8c7e252fc28.png"
+ },
+ "Heygen Asia Pacific": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Hitachi Rail Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Hitpay Payment Solutions": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "HoYoverse": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Home Team Science and Technology Agency": {
+  "checked": 1797941881.3045352,
+  "domain": "htx.gov.sg",
+  "file": "ea3579cc7c0c8198.png"
+ },
+ "Hoya Holdings Asia Pacific": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Hps Partners": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Hrnet Ventures": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Huron": {
+  "checked": 1797944472.9729705,
+  "domain": "huronconsultinggroup.com",
+  "file": "a1cb44b037b81034.png"
+ },
+ "Huron Consulting Asia-Pacific": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Hydrax": {
+  "checked": 1797941881.3045352,
+  "domain": "hydrax.io",
+  "file": "b2beed7dc71e92b8.png"
+ },
+ "Hydrax Digital Assets": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Hyundai Motor Group Innovation Center In Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "IBM (HashiCorp)": {
+  "checked": 1797941881.3045352,
+  "domain": "ibm.com",
+  "file": "d0004e767d355802.png"
+ },
+ "Ichor Systems Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Icon Outsourcing": {
+  "checked": 1797944472.9729705,
+  "domain": null,
+  "file": "441619313f1e7bab.jpg",
+  "from": "mycareersfuture"
+ },
+ "Idc Technologies (Singapore)": {
+  "checked": 1797941881.3045352,
+  "domain": "idctechnologies.com",
+  "file": "d44f6231525eca12.png"
+ },
+ "Iitmatrix": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Ikas International (Asia)": {
+  "checked": 1797944472.9729705,
+  "domain": "ikasinternational.com"
+ },
+ "Illumina": {
+  "checked": 1797944472.9729705,
+  "domain": "illumina.com",
+  "file": "5bc24ec7755fa981.png"
+ },
+ "Illumina International Genomics": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Imbue Softwares": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Indian Supermarket": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Inf Lightyear Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Infineon Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": "infineon.com",
+  "file": "8077a7e1d8f43fa0.png"
+ },
+ "Infogain Solutions": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Infogain Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Infrasoft Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "InstaSupply": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Intergraph Process, Power And Offshore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Internet Sharing": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "InterviewSparrow": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Inversera Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Iserious": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Isixi": {
+  "checked": 1797944472.9729705,
+  "domain": "isixi.co"
+ },
+ "Isoftstone": {
+  "checked": 1797944472.9729705,
+  "domain": "isoftstoneinc.com",
+  "file": "b178707275b85526.png"
+ },
+ "Itcan": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "JPMorgan": {
+  "checked": 1797941881.3045352,
+  "domain": "jpmorganchase.com",
+  "file": "4ef9bfe6a5402861.jpg"
+ },
+ "Jac Recruitment": {
+  "checked": 1797944472.9729705,
+  "domain": null,
+  "file": "5786a6ff7f0bd398.png",
+  "from": "mycareersfuture"
+ },
+ "Jeet Analytics": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Jeppesen Asia/Pacific": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Jj Consulting Services": {
+  "checked": 1797944472.9729705,
+  "domain": null,
+  "file": "48fd16404fcab5c0.png",
+  "from": "mycareersfuture"
+ },
+ "Jobline Resources": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Jobster": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Johnson Controls": {
+  "checked": 1797944472.9729705,
+  "domain": "johnsoncontrols.com",
+  "file": "905e3a418c298006.png"
+ },
+ "Jondavidson": {
+  "checked": 1797944472.9729705,
+  "domain": null,
+  "file": "1c9cae1de3a20706.jpg",
+  "from": "mycareersfuture"
+ },
+ "Julius Baer": {
+  "checked": 1797944472.9729705,
+  "domain": "juliusbaer.com",
+  "file": "629323f9c9ba8a8f.png"
+ },
+ "Jump Trading": {
+  "checked": 1797941881.3045352,
+  "domain": "jumptrading.com",
+  "file": "637d4bfda3721c8b.png"
+ },
+ "K2 Partnering Solutions": {
+  "checked": 1797944472.9729705,
+  "domain": "k2partnering.com",
+  "file": "a3694c992bdb4f06.png"
+ },
+ "KLA": {
+  "checked": 1797941881.3045352,
+  "domain": "kla.com"
+ },
+ "Kairos Global Search": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Kerry Consulting": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Key Connect Recruitment": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Keysight Technologies Singapore (Sales)": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Kg Information Systems": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Kingfisher Recruitment (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Kong": {
+  "checked": 1797940701.416329,
+  "domain": "konghq.com",
+  "file": "28877ae869af57c7.png"
+ },
+ "Kpmg Services": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Kraken": {
+  "checked": 1797941024.340255,
+  "domain": "kraken.com",
+  "file": "686d22d695e2c211.png"
+ },
+ "Kris Infotech": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Kryjas": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Kulicke & Soffa": {
+  "checked": 1797944472.9729705,
+  "domain": "kns.com"
+ },
+ "Kyndryl (Singapore)": {
+  "checked": 1797941881.3045352,
+  "domain": "kyndryl.com",
+  "file": "ddeec4131beb25da.png"
+ },
+ "LTM": {
+  "checked": 1797941881.3045352,
+  "domain": "ltm.com",
+  "file": "39c81fa8f8104609.png"
+ },
+ "Lai Games": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Lam Research": {
+  "checked": 1797944472.9729705,
+  "domain": "lamresearch.com",
+  "file": "b438424ba5c46d4c.png"
+ },
+ "Land Transport Authority of Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "LangChain": {
+  "checked": 1797941024.340255,
+  "domain": "langchain.com",
+  "file": "f3f2184b56f946c6.png"
+ },
+ "Lenovo": {
+  "checked": 1797941881.3045352,
+  "domain": "lenovo.com",
+  "file": "56018fe135c84cb3.ico"
+ },
+ "Lewis Public Relations": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Life Technologies Holdings": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Lightning AI": {
+  "checked": 1797941024.340255,
+  "domain": "lightning.ai",
+  "file": "26c5d9a20805872a.png"
+ },
+ "Linear": {
+  "checked": 1797941024.340255,
+  "domain": "linear.app",
+  "file": "7f2fe580edb35154.jpg"
+ },
+ "Lion City Innovations": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Lionsbot International": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Liquid Group": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Literal Labs": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Luxoft": {
+  "checked": 1797944472.9729705,
+  "domain": "luxoft.com",
+  "file": "cf39fcd692015c45.png"
+ },
+ "Luxoft Information Technology (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Lyneer Corp (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "MANI": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Makino Asia": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Maltem Asia": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "3ce9809abc1f7fd9.jpg",
+  "from": "mycareersfuture"
+ },
+ "Manpower Staffing Services (Singapore)": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "1b12bb7b8f380ab6.jpg",
+  "from": "mycareersfuture"
+ },
+ "Mapletree": {
+  "checked": 1797941881.3045352,
+  "domain": "mapletree.com.sg",
+  "file": "38d535012a74d761.png"
+ },
+ "Marker Learning": {
+  "checked": 1797941881.3045352,
+  "domain": "markerlearning.com",
+  "file": "c1a70c2ce5c778af.png"
+ },
+ "Marves Consulting": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Mary & Pip": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Mastra YC'25": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Mavericks Consulting": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "62cd880dc0cb8b7e.png",
+  "from": "mycareersfuture"
+ },
+ "Maxify": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Mcits Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "77ab55c330e9b5b1.png",
+  "from": "mycareersfuture"
+ },
+ "Menrva": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Mercury": {
+  "checked": 1797941024.340255,
+  "domain": "mercury.com",
+  "file": "b769a6983b42d565.png"
+ },
+ "Meta": {
+  "checked": 1797940701.416329,
+  "domain": "facebook.com",
+  "file": "ea3bd73e2b506e00.png"
+ },
+ "Mi Equipment": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Miao Worlds": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Michael Page (Personnel)": {
+  "checked": 1797941881.3045352,
+  "domain": "michaelpage.com",
+  "file": "9980a72e36e9decc.png"
+ },
+ "Michat": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Microcom": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Micron Semiconductor Asia Operations": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Micron Technology": {
+  "checked": 1797941881.3045352,
+  "domain": "micron.com",
+  "file": "4395ca378dd9ea08.png"
+ },
+ "Microsoft": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "9fbf261b62c1d7c0.jpg",
+  "from": "mycareersfuture"
+ },
+ "Mimecast": {
+  "checked": 1797941881.3045352,
+  "domain": "mimecast.com",
+  "file": "2940d111d5143abc.png"
+ },
+ "Minden International": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Mistral": {
+  "checked": 1797941881.3045352,
+  "domain": "mistral.ai",
+  "file": "920510199770f4d6.png"
+ },
+ "Mistral AI": {
+  "checked": 1797941881.3045352,
+  "domain": "mistral.ai",
+  "file": "c04bd5ebd10ab696.png"
+ },
+ "Mmt Global Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Mobbin": {
+  "checked": 1797941881.3045352,
+  "domain": "mobbin.com",
+  "file": "09d00fc66614722e.png"
+ },
+ "Modal": {
+  "checked": 1797941881.3045352,
+  "domain": "modal.com",
+  "file": "c5803a6e4daa6af4.jpg"
+ },
+ "Mokarran Industries": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Monday.Com": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "MongoDB": {
+  "checked": 1797941024.340255,
+  "domain": "mongodb.com",
+  "file": "1cc9a79bdaf09793.png"
+ },
+ "Morgan Mckinley": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Motional": {
+  "checked": 1797940701.416329,
+  "domain": "motional.com",
+  "file": "9f8230c43ce398d6.png"
+ },
+ "Msi Global": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Munich Re Group": {
+  "checked": 1797941881.3045352,
+  "domain": "munichre.com",
+  "file": "eac60fb8b86d2cb8.png"
+ },
+ "NCS": {
+  "checked": 1797945988.65131,
+  "domain": "ncs.co",
+  "file": "e80206b9ecfbf3c7.png"
+ },
+ "NHG Health": {
+  "checked": 1797941881.3045352,
+  "domain": "nhghealth.com.sg",
+  "file": "a3b28d1bddd12e0d.png"
+ },
+ "NVIDIA": {
+  "checked": 1797941024.340255,
+  "domain": "nvidia.com",
+  "file": "8d4321d936320802.png"
+ },
+ "Nanyang Tech": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Nas Education": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "National University Of Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "70ccb485197bbb6c.jpg",
+  "from": "mycareersfuture"
+ },
+ "National University of Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": "nus.edu.sg",
+  "file": "70ccb485197bbb6c.png"
+ },
+ "Ncs Communications Engineering": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Nebius": {
+  "checked": 1797940701.416329,
+  "domain": "nebius.ai",
+  "file": "59719e65a648bd46.png"
+ },
+ "Neptunez Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "NetBird": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Netskope": {
+  "checked": 1797941881.3045352,
+  "domain": "netskope.com",
+  "file": "82535cbd439cf3a5.png"
+ },
+ "Neutron": {
+  "checked": 1797946045.3024166,
+  "domain": null
+ },
+ "Newtone Consulting": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Newtone Services": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Nexbridge Recruitment": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Nextlabs International": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Nicoll Curtin Technology": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "f54d17dd68c1bab4.jpg",
+  "from": "mycareersfuture"
+ },
+ "Nityo Infotech Services": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "9e071fd588b1b279.jpg",
+  "from": "mycareersfuture"
+ },
+ "Nodeworthy": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Nomura": {
+  "checked": 1797941881.3045352,
+  "domain": "nomura.com",
+  "file": "70c16cbc08cd97a7.ico"
+ },
+ "Novus Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Nsearch Global": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Ntt Data": {
+  "checked": 1797941881.3045352,
+  "domain": "nttdata.com"
+ },
+ "Ntt Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Nusabase Digital": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Nuvista Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "OCBC": {
+  "checked": 1797941881.3045352,
+  "domain": "ocbc.com",
+  "file": "e28ab33e64cd5234.png"
+ },
+ "OGP": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "OKX": {
+  "checked": 1797940701.416329,
+  "domain": "okx.com",
+  "file": "e341649cb35956a8.png"
+ },
+ "Oai Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Ofiniti": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Ojin": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Okta": {
+  "checked": 1797941024.340255,
+  "domain": "okta.com",
+  "file": "65819e198c32566a.png"
+ },
+ "Omio": {
+  "checked": 1797941881.3045352,
+  "domain": "omio.com",
+  "file": "35bce2b6d46de0fe.png"
+ },
+ "Omnivision Technologies Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Onion Technology": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Onto Innovation": {
+  "checked": 1797941881.3045352,
+  "domain": "ontoinnovation.com",
+  "file": "8708cfa531284e60.png"
+ },
+ "Onto Innovation Southeast Asia": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "OpenAI": {
+  "checked": 1797940701.416329,
+  "domain": "openai.com",
+  "file": "7d3194f79e645c42.png"
+ },
+ "OpenAI Deployment Company": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Optimum Solutions (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Options Group Singapore Consulting": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Oracle Corporation Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Oscilar.com": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Osean Labs K.K.": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Oversea-Chinese Banking Corporation": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Padlet": {
+  "checked": 1797941881.3045352,
+  "domain": "padlet.com",
+  "file": "33ec7d99154526da.png"
+ },
+ "Palantir": {
+  "checked": 1797941881.3045352,
+  "domain": "palantir.com",
+  "file": "c21b962e71f1969d.png"
+ },
+ "Palo It Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Paradigm Connect Asia": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Paramark": {
+  "checked": 1797941881.3045352,
+  "domain": "paramark.com",
+  "file": "c6f19d1be83642fb.jpg"
+ },
+ "Pasona Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Pathsource Consulting": {
+  "checked": 1797944472.9729705,
   "domain": null
  },
  "PayPal": {
@@ -144,23 +1935,1125 @@
   "domain": "paypal.com",
   "file": "afe4d16f403a383f.png"
  },
- "Activate Interactive": {
-  "checked": 1797940701.416329,
-  "domain": "activate.sg",
-  "file": "f26a64b8e6b12cea.png"
- },
- "Jobster": {
-  "checked": 1797940701.416329,
+ "Percept Solutions": {
+  "checked": 1797944472.9729705,
   "domain": null
  },
- "AlphaSense": {
+ "Perplexity": {
+  "checked": 1797941881.3045352,
+  "domain": "perplexity.ai",
+  "file": "45d780f82c9247fc.png"
+ },
+ "Perry Street Software": {
+  "checked": 1797941881.3045352,
+  "domain": "perrystreet.com",
+  "file": "ad5aadd0f116f8a8.png"
+ },
+ "Persol Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Phantom": {
+  "checked": 1797941024.340255,
+  "domain": "phantom.app",
+  "file": "3bb68de60f561566.png"
+ },
+ "Phaselaw": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Phoenix Solutions (S)": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Pinecone": {
+  "checked": 1797941881.3045352,
+  "domain": "pinecone.io",
+  "file": "e2fde0483fc8158c.png"
+ },
+ "Plaid": {
+  "checked": 1797941881.3045352,
+  "domain": "plaid.com",
+  "file": "45cd2fb5a1701292.png"
+ },
+ "Plaud": {
+  "checked": 1797941881.3045352,
+  "domain": "plaud.ai",
+  "file": "7b398c310869c4b8.png"
+ },
+ "Plaud Ai": {
+  "checked": 1797941881.3045352,
+  "domain": "plaud.ai",
+  "file": "6635419355a75a82.png"
+ },
+ "Polytron.Ai": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Pricewaterhousecoopers Consulting (Singapore)": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Pro-Datech Systems": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "eb5bbb97b002de5b.jpg",
+  "from": "mycareersfuture"
+ },
+ "Prophet Town LLC": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Pure Storage": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Qsl Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Qualcomm": {
+  "checked": 1797941881.3045352,
+  "domain": "qualcomm.com",
+  "file": "f31639a23c744015.png"
+ },
+ "Qualents Proconnect": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Quantinuum": {
+  "checked": 1797941881.3045352,
+  "domain": "quantinuum.com",
+  "file": "6caaa930467de527.png"
+ },
+ "Quess Engineering": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Quess Selection & Services": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Quesscorp Holdings": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Quesscorp Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "R Systems (Singapore)": {
+  "checked": 1797945988.65131,
+  "domain": "rsystems.com",
+  "file": "6ef2a786bf0cf21e.png"
+ },
+ "Radar Labs": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Railway": {
+  "checked": 1797941024.340255,
+  "domain": "railway.app",
+  "file": "e34d1c9011e06204.png"
+ },
+ "Rajah & Tann Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Rakuten Asia": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "399965d8f5a64f68.jpg",
+  "from": "mycareersfuture"
+ },
+ "Ramp": {
+  "checked": 1797941024.340255,
+  "domain": "ramp.com",
+  "file": "f7d9f5a90479d632.png"
+ },
+ "Randstad": {
   "checked": 1797940701.416329,
-  "domain": "alpha-sense.com",
-  "file": "68323c1446f37e1a.png"
+  "domain": "randstad.com",
+  "file": "af886bf2598756cb.png"
+ },
+ "Rapsys Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Razer": {
+  "checked": 1797941881.3045352,
+  "domain": "razer.com",
+  "file": "ce37c0e0a0281596.png"
+ },
+ "Realtek Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "1caebcc35da38606.jpg",
+  "from": "mycareersfuture"
+ },
+ "Recruit Express": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Recruitmatic": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Red Alpha Cybersecurity": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Red Hat": {
+  "checked": 1797941881.3045352,
+  "domain": "redhat.com",
+  "file": "8dfe5e6cf73b1d6b.png"
+ },
+ "Refinery Media": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Regtech Insight": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Reolink": {
+  "checked": 1797941881.3045352,
+  "domain": "reolink.com",
+  "file": "b1426473816d5014.png"
+ },
+ "Replit": {
+  "checked": 1797941881.3045352,
+  "domain": "replit.com",
+  "file": "53b69ef92c836777.png"
+ },
+ "Resaro Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Resource Hunt": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Revieve": {
+  "checked": 1797941881.3045352,
+  "domain": "revieve.com",
+  "file": "c4f056ed947b972b.png"
+ },
+ "Revolut Technologies Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Riot Games": {
+  "checked": 1797941881.3045352,
+  "domain": "riotgames.com",
+  "file": "59441739c86a464b.png"
+ },
+ "Ripple": {
+  "checked": 1797941881.3045352,
+  "domain": "ripple.com",
+  "file": "591b66b11758731f.png"
+ },
+ "Riskdata Consulting": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Rmr Information Technology Services": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Robert Half International": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Roboflow": {
+  "checked": 1797941024.340255,
+  "domain": "roboflow.com",
+  "file": "a929cdacf5a9095c.png"
+ },
+ "Rockwell Automation": {
+  "checked": 1797941881.3045352,
+  "domain": "rockwellautomation.com",
+  "file": "3fac3110656f1b91.png"
+ },
+ "Rogo": {
+  "checked": 1797941881.3045352,
+  "domain": "rogo.com",
+  "file": "ae4979053afb826a.png"
+ },
+ "Rrecruiter Int": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Rubrik": {
+  "checked": 1797941024.340255,
+  "domain": "rubrik.com",
+  "file": "4094a2b7125c7564.png"
+ },
+ "Runway": {
+  "checked": 1797941881.3045352,
+  "domain": "runwayml.com",
+  "file": "ae679821f0649c15.png"
+ },
+ "Russell Tobin Associates": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Rwe Supply & Trading Asia-Pacific": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "SAP": {
+  "checked": 1797941024.340255,
+  "domain": "sap.com",
+  "file": "7a9c94a8c201bcc2.png"
+ },
+ "SATS": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "SEEKING WORK": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "SMART Global Holdings": {
+  "checked": 1797941881.3045352,
+  "domain": "penguinsolutions.com",
+  "file": "3db26f9083b92d8d.png"
+ },
+ "ST Engineering": {
+  "checked": 1797941024.340255,
+  "domain": "stengg.com",
+  "file": "5e667d9040420c7c.jpg"
+ },
+ "STMicroelectronics": {
+  "checked": 1797941881.3045352,
+  "domain": "st.com",
+  "file": "c6e8baca12b9d1de.png"
+ },
+ "Sagetech": {
+  "checked": 1797945988.65131,
+  "domain": null
+ },
+ "Saksoft": {
+  "checked": 1797941024.340255,
+  "domain": "saksoft.com",
+  "file": "381e93104686582e.png"
+ },
+ "Salesforce": {
+  "checked": 1797941024.340255,
+  "domain": "salesforce.com",
+  "file": "3ccbd9105a45d8fc.png"
+ },
+ "Salt Talent Search": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Sc Shipping Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Schneider Electric": {
+  "checked": 1797941881.3045352,
+  "domain": "se.com",
+  "file": "bc3067ac45dfe3b3.png"
+ },
+ "Sciente International": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Scientec Consulting": {
+  "checked": 1797941881.3045352,
+  "domain": "scientecconsulting.com",
+  "file": "60d67b9e51945cb1.png"
+ },
+ "Screening Eagle Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Sdax Exchange": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Sea": {
+  "checked": 1797941024.340255,
+  "domain": "sea.com",
+  "file": "4a69f19c8c264850.png"
+ },
+ "Seagate": {
+  "checked": 1797941881.3045352,
+  "domain": "seagate.com",
+  "file": "40a8db52d8f58ab1.png"
+ },
+ "Seatrium (Sg)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Second Talent Sg": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Sedha Consulting": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Semicaps Research Labs": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Serendy": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Servicenow": {
+  "checked": 1797941881.3045352,
+  "domain": "servicenow.com",
+  "file": "b5738c169b693bee.png"
+ },
+ "Sg Recycling": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Shield Ai Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "16e1e43d4f635da9.jpg",
+  "from": "mycareersfuture"
+ },
+ "ShopBack": {
+  "checked": 1797941024.340255,
+  "domain": "shopback.sg",
+  "file": "4e2f851a368b6e04.png"
+ },
+ "Shopee": {
+  "checked": 1797941881.3045352,
+  "domain": "shopee.com",
+  "file": "f9dc1bb6b2d8a86e.ico"
+ },
+ "Sierra": {
+  "checked": 1797941024.340255,
+  "domain": "sierra.ai",
+  "file": "dca6ec9510fc0176.jpg"
+ },
+ "Signalplus Sg": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Simplifynext": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "893849e270f2c727.png",
+  "from": "mycareersfuture"
+ },
+ "Simular": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Singapore Airlines": {
+  "checked": 1797941881.3045352,
+  "domain": "singaporeair.com",
+  "file": "9c6ba6d4b11b7409.png"
+ },
+ "Singapore Armed Forces": {
+  "checked": 1797941881.3045352,
+  "domain": "mindef.gov.sg",
+  "file": "a20921f6c7425a10.png"
+ },
+ "Singapore Institute Of Technology": {
+  "checked": 1797941881.3045352,
+  "domain": "singaporetech.edu.sg",
+  "file": "24532e6b5472dbfb.jpg"
+ },
+ "Singapore Post": {
+  "checked": 1797941881.3045352,
+  "domain": "singpost.com",
+  "file": "25f9011bd4b01ab5.png"
+ },
+ "Singapore Sapiens Technology": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Singapore Tourism Board": {
+  "checked": 1797941881.3045352,
+  "domain": "stb.gov.sg",
+  "file": "cdac59f9037cccfa.png"
+ },
+ "Singtel": {
+  "checked": 1797941881.3045352,
+  "domain": "singtel.com"
+ },
+ "Siongchao": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Skyworks Solutions": {
+  "checked": 1797941881.3045352,
+  "domain": "skyworksinc.com",
+  "file": "2debafd1ae989500.png"
+ },
+ "Slalom": {
+  "checked": 1797941881.3045352,
+  "domain": "slalom.com",
+  "file": "630a78299ecbe3d5.png"
+ },
+ "Sluicebox": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Snap": {
+  "checked": 1797941881.3045352,
+  "domain": "snap.com",
+  "file": "1c27324f013705cb.png"
+ },
+ "Snowflake": {
+  "checked": 1797940701.416329,
+  "domain": "snowflake.com",
+  "file": "de5a1adf4fedcce1.png"
+ },
+ "SoftwareONE": {
+  "checked": 1797941881.3045352,
+  "domain": "softwareone.com",
+  "file": "034f084fd2b6bfaa.png"
+ },
+ "Solderfield Resources": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Solvermind Holding (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Sonar": {
+  "checked": 1797945988.65131,
+  "domain": "sonarsource.com",
+  "file": "48ce1a75f18924f0.png"
+ },
+ "SonarSource": {
+  "checked": 1797941881.3045352,
+  "domain": "sonarsource.com",
+  "file": "4458f786505ab7bb.png"
+ },
+ "SpaceX": {
+  "checked": 1797941024.340255,
+  "domain": "spacex.com",
+  "file": "e78bdebae031095b.png"
+ },
+ "Sparkoo Technologies Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Speechify": {
+  "checked": 1797941881.3045352,
+  "domain": "speechify.com",
+  "file": "72d96aa561e1cf53.png"
+ },
+ "Sph Media": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Spi Global Content Holding": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Springshare": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "St Engineering Enterprise Digital": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "St Engineering Ihq": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "St Engineering Info-Security": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "St Engineering Marine": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "St Engineering Urban Solutions": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Standard Chartered Bank": {
+  "checked": 1797941881.3045352,
+  "domain": "sc.com",
+  "file": "03d86668cfadf2e0.png"
+ },
+ "Star Career Consulting": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Starry Recruitment": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "StaysUp": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Steenbok": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Stmicroelectronics": {
+  "checked": 1797941881.3045352,
+  "domain": "st.com",
+  "file": "c6e8baca12b9d1de.png"
+ },
+ "Straitdeer": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Stripe": {
+  "checked": 1797940701.416329,
+  "domain": "stripe.com",
+  "file": "2bed2032ed3d8300.png"
+ },
+ "SumerSports": {
+  "checked": 1797941881.3045352,
+  "domain": "sumersports.com",
+  "file": "a31e21c2bf4e8ec2.png"
+ },
+ "Supabase": {
+  "checked": 1797940701.416329,
+  "domain": "supabase.com",
+  "file": "4d7594e57f7d03f3.png"
+ },
+ "Surbana Jurong Services": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Synapxe": {
+  "checked": 1797941881.3045352,
+  "domain": "careers-public-healthtech-jobs.synapxe.sg",
+  "file": "3d5c5b5859b20772.png"
+ },
+ "Synpulse": {
+  "checked": 1797941881.3045352,
+  "domain": "synpulse.com",
+  "file": "e04bfc0b5cf658bb.png"
+ },
+ "Synpulse Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Synvo Ai": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Systems On Silicon Manufacturing Company": {
+  "checked": 1797944472.9729705,
+  "domain": "ssmc.com"
+ },
+ "Systems on Silicon Manufacturing Company": {
+  "checked": 1797941881.3045352,
+  "domain": "ssmc.com"
+ },
+ "Sysvalent": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Talentsis": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Talentworkz": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Taskdesk": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Tata Consultancy Services": {
+  "checked": 1797941881.3045352,
+  "domain": "tcs.com"
+ },
+ "Teamlease Digital Solutions": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Tech Aalto": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Tech Mahindra": {
+  "checked": 1797941881.3045352,
+  "domain": "techmahindra.com",
+  "file": "d72ead2e3d44813a.png"
+ },
+ "Tech-Hire (S)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Techknowledgey": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "21c432192f35b01b.png",
+  "from": "mycareersfuture"
+ },
+ "Techzu Ichicode": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Tekishub Consulting Services": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Telenor": {
+  "checked": 1797941881.3045352,
+  "domain": "telenor.dk",
+  "file": "13e568f977cc5349.png"
+ },
+ "Telnyx": {
+  "checked": 1797941881.3045352,
+  "domain": "telnyx.com",
+  "file": "866e1f18c9370d5d.png"
+ },
+ "Temporal": {
+  "checked": 1797941881.3045352,
+  "domain": "temporal.io",
+  "file": "e4540a7c8404b1be.png"
+ },
+ "Temus": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Tencent": {
+  "checked": 1797941024.340255,
+  "domain": "tencent.com",
+  "file": "9c8ae69b84f21a2e.png"
+ },
+ "Tescom (Singapore) Software Systems Testing": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Thakral One": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Thales": {
+  "checked": 1797941024.340255,
+  "domain": "thalesgroup.com",
+  "file": "3dba2d2e96e3a37e.png"
+ },
+ "Thales Dis (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Thales Solutions Asia": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "The Boston Software Solutions International": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "The Hacens Talent": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "The Hongkong And Shanghai Banking Corporation": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "The Smyth Group": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "The Supreme Hr Advisory": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Thermo Fisher Scientific": {
+  "checked": 1797941881.3045352,
+  "domain": "thermofisher.com",
+  "file": "a7fc7daf4da440e5.ico"
+ },
+ "Thinking Machines Data Science": {
+  "checked": 1797941881.3045352,
+  "domain": "thinkingmachin.es",
+  "file": "7ad858e904663236.png"
+ },
+ "Thought Machine": {
+  "checked": 1797941024.340255,
+  "domain": "thoughtmachine.net",
+  "file": "c028a63d94939665.png"
+ },
+ "Thunes": {
+  "checked": 1797941024.340255,
+  "domain": "thunes.com",
+  "file": "ae57698df406b8c6.png"
+ },
+ "TikTok": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Titaners": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Titansoft": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "81025bbc70aa4a9d.png",
+  "from": "mycareersfuture"
+ },
+ "Together AI": {
+  "checked": 1797941881.3045352,
+  "domain": "together.ai",
+  "file": "3feb1417824fbc34.png"
+ },
+ "Toppan Ecquaria": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Toss-Ex Pr": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Tp Icap Management Services (Singapore)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Trianz": {
+  "checked": 1797941881.3045352,
+  "domain": "trianz.com",
+  "file": "299fa3f0f34adc55.png"
+ },
+ "Trinity Consulting Services": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "0737e16c16b9491d.jpg",
+  "from": "mycareersfuture"
+ },
+ "Trinity Hr Solutions": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "59da0a582ab32194.jpg",
+  "from": "mycareersfuture"
+ },
+ "Trivium China": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Troytech International Consulting": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "24887a6fe78655c2.gif",
+  "from": "mycareersfuture"
+ },
+ "Truewatch Technology": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Trulyyy": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Trust Bank": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Turquoise": {
+  "checked": 1797941881.3045352,
+  "domain": "turquoise.health",
+  "file": "753f8578d0109c09.png"
+ },
+ "Twilio": {
+  "checked": 1797940701.416329,
+  "domain": "twilio.com",
+  "file": "89d01c9ba73cb5c4.png"
+ },
+ "UMC": {
+  "checked": 1797941881.3045352,
+  "domain": "umc.com"
+ },
+ "UOB": {
+  "checked": 1797941881.3045352,
+  "domain": "uobgroup.com",
+  "file": "a508cdd6952495ba.ico"
+ },
+ "UST": {
+  "checked": 1797941881.3045352,
+  "domain": "ust.com",
+  "file": "1f1cfc1d441be41f.png"
+ },
+ "Uarrow": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Uc Tech": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Unisonedge Consulting": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Unisync Systems": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Unitech Consulting": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Unitech Data Lab": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "United Overseas Bank": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Univers": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Unizen Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "User Experience Researchers": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "V4 Impact": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Vanta": {
+  "checked": 1797941024.340255,
+  "domain": "vanta.com",
+  "file": "58c2655d4845c186.png"
+ },
+ "Vercel": {
+  "checked": 1797941024.340255,
+  "domain": "vercel.com",
+  "file": "9d3508a8484ee252.png"
+ },
+ "Versa Networks": {
+  "checked": 1797941881.3045352,
+  "domain": "versa-networks.com",
+  "file": "b7b27ea467e474cb.png"
+ },
+ "Vinova": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Viondata Partners": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Virtu Financial": {
+  "checked": 1797941881.3045352,
+  "domain": "virtu.com",
+  "file": "5e08cf021bbdc83f.png"
+ },
+ "Virtu Financial Singapore": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Virtuos Holdings": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Virtusan": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Visa": {
+  "checked": 1797941024.340255,
+  "domain": "visa.com",
+  "file": "e759968ca9278b8d.png"
+ },
+ "Viseo Asia": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "01ad5daffafdba75.png",
+  "from": "mycareersfuture"
+ },
+ "Vizzio Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Votec Consulting": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "WS Audiology": {
+  "checked": 1797941881.3045352,
+  "domain": "wsa.com",
+  "file": "f0aed4607b936164.png"
+ },
+ "We The Flywheel": {
+  "checked": 1797941881.3045352,
+  "domain": "wetheflywheel.com",
+  "file": "c0dba4a5f67a1d35.png"
+ },
+ "Websparks": {
+  "checked": 1797941024.340255,
+  "domain": "websparks.sg",
+  "file": "1c82f2ecedfce1c8.png"
+ },
+ "Wecruit": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Western Digital": {
+  "checked": 1797941881.3045352,
+  "domain": "westerndigital.com",
+  "file": "30448eba2ebe4359.png"
+ },
+ "Western Digital (Singapore)": {
+  "checked": 1797941881.3045352,
+  "domain": "westerndigital.com",
+  "file": "0066b41074d8a641.png"
+ },
+ "Wgt Ehr": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Williams Sonoma": {
+  "checked": 1797941881.3045352,
+  "domain": "williams-sonoma.com",
+  "file": "398e466dcc14a871.png"
+ },
+ "Wingfin Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Wise": {
+  "checked": 1797941024.340255,
+  "domain": "wise.com",
+  "file": "c88af1b793063696.png"
+ },
+ "Workato": {
+  "checked": 1797941024.340255,
+  "domain": "workato.com",
+  "file": "104d5d493d11d73b.png"
+ },
+ "World Partners Solution": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "d397e1a63719a15b.jpg",
+  "from": "mycareersfuture"
+ },
+ "Wph Digital": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Wsh Experts": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Xcellink": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Xendit": {
+  "checked": 1797941881.3045352,
+  "domain": "xendit.co",
+  "file": "86e73a79de5a4493.png"
+ },
+ "Xg Tech": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Xsquare Technologies": {
+  "checked": 1797941881.3045352,
+  "domain": "xsquaretechnologies.com",
+  "file": "f9c7b52b8b797a42.png"
+ },
+ "Xtremax": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Yepeesoft": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "Ym Global Technologies": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Yojee": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Yokogawa Engineering Asia": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "5a9b890f67a5c824.jpg",
+  "from": "mycareersfuture"
+ },
+ "Zenika": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Zenith Infotech (S)": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Zentact Systems": {
+  "checked": 1797941881.3045352,
+  "domain": null,
+  "file": "9dc5f4a2304ce575.jpg",
+  "from": "mycareersfuture"
+ },
+ "Zilliz": {
+  "checked": 1797941881.3045352,
+  "domain": "zilliz.com",
+  "file": "fbacf89ccaec8849.jpg"
+ },
+ "Zkteco Singapore": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Zoom": {
+  "checked": 1797941881.3045352,
+  "domain": "zoom.us",
+  "file": "d21bb537725d603e.png"
+ },
+ "Zsc Holdings": {
+  "checked": 1797944472.9729705,
+  "domain": null
  },
  "Zscaler": {
   "checked": 1797940701.416329,
   "domain": "zscaler.com",
   "file": "b1b40dcb8dfab37f.png"
+ },
+ "Zuler Technology": {
+  "checked": 1797944472.9729705,
+  "domain": null
+ },
+ "Zurich Insurance": {
+  "checked": 1797941024.340255,
+  "domain": "zurich.com",
+  "file": "c1ca9fa7156e515b.png"
+ },
+ "Zurich Insurance Company": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "aboutGolf": {
+  "checked": 1797941881.3045352,
+  "domain": "aboutgolf.com",
+  "file": "7e38b7f28bf4569f.png"
+ },
+ "half radiation llc": {
+  "checked": 1797941881.3045352,
+  "domain": null
+ },
+ "iSoftStone": {
+  "checked": 1797941881.3045352,
+  "domain": "isoftstoneinc.com",
+  "file": "b178707275b85526.png"
  }
 }

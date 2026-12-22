@@ -220,5 +220,20 @@ def test_logos_are_served_only_when_saved(call, monkeypatch):
     monkeypatch.setattr(logos, "website", lambda name: "gamma.com")
     monkeypatch.setattr(logos, "icon", lambda domain: (b"x" * 500, "png"))
     save("acme", [job(1, company="Gamma")])
-    assert logos.update() == "1 logos added, 0 companies without one"
+    assert logos.update(fixed={}) == "1 logos added, 0 companies still without one"
     assert "Gamma" in logos.available()
+    monkeypatch.setattr(logos, "website", lambda name: pytest.fail("asked Levels.fyi"))
+    monkeypatch.setattr(logos, "download", lambda url: (b"y" * 500, "jpg") if "mycareersfuture" in url else None)
+    monkeypatch.setitem(logos.MCF_LOGOS, "Delta", "https://static.mycareersfuture.gov.sg/images/company/logos/x/delta.jpg")
+    save("acme", [job(2, company="Delta")])
+    assert logos.update(limit=0, fixed={}) == "1 logos added, 0 companies still without one"
+    assert logos.load_index()["Delta"]["from"] == "mycareersfuture"
+    assert logos.update(limit=0, fixed={"Gamma": None, "Delta": "delta.com"}) == "1 logos added, 0 companies still without one"
+    assert logos.available() == ["Acme", "Delta"] and logos.load_index()["Delta"]["domain"] == "delta.com"
+
+
+def test_logo_names_match_loosely():
+    import logos
+    assert logos.same_company("JPMorgan", "JPMorgan Chase") and logos.same_company("Standard Chartered Bank", "Standard Chartered")
+    assert logos.same_company("IBM (HashiCorp)", "IBM") and logos.same_company("Acme Singapore Pte. Ltd.", "Acme")
+    assert not logos.same_company("Sea", "Seagate") and not logos.same_company("Grab", "Grabango Co")

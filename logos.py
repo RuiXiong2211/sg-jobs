@@ -1,9 +1,11 @@
-"""Company logos. Finds each company's website through Levels.fyi, then saves the site's icon in assets/logos, which is committed.
+"""Company logos, saved in assets/logos, which is committed.
 
-The page loads logos from this app, never from other sites. Run `uv run logos.py [count]` to fetch more at once.
+A logo comes from the employer's MyCareersFuture profile when it has one, else from the company's website, found through
+Levels.fyi. The page loads logos from this app, never from other sites. Run `uv run logos.py [count]` to fetch more at once.
 """
 import hashlib
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -11,7 +13,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import db
-from sources import LEVELS_GAP, levels_call
+from settings import load_config
+from sources import LEVELS_GAP, MCF_LOGOS, levels_call, mycareersfuture
 
 LOGOS = Path(__file__).parent / "assets" / "logos"
 INDEX = LOGOS / "index.json"
@@ -37,11 +40,26 @@ def available() -> list[str]:
     return sorted(name for name, entry in load_index().items() if entry.get("file") and (LOGOS / entry["file"]).is_file())
 
 
+LEGAL = re.compile(r"\b(pte|ltd|limited|inc|llc|corp|corporation|co|plc|singapore|sg)\b\.?")
+
+
+def plain_name(name: str) -> str:
+    """"IBM (HashiCorp)" -> "ibm", "Acme Singapore Pte. Ltd." -> "acme"."""
+    name = LEGAL.sub(" ", re.sub(r"\(.*?\)", " ", name.lower()))
+    return re.sub(r"[^a-z0-9]+", " ", name).strip()
+
+
+def same_company(ours: str, theirs: str) -> bool:
+    """Same name, or one is the other plus more words: "JPMorgan" and "JPMorgan Chase", "Standard Chartered Bank" and "Standard Chartered"."""
+    a, b = plain_name(ours), plain_name(theirs)
+    return bool(a and b) and (a == b or a.startswith(b + " ") or b.startswith(a + " "))
+
+
 def website(company: str) -> str | None:
-    """The company's web domain from its Levels.fyi profile, if Levels.fyi lists a company with exactly this name."""
-    found = levels_call("search-companies", {"searchText": company, "limit": 5})
+    """The company's web domain from its Levels.fyi profile, if Levels.fyi lists a company by this name."""
+    found = levels_call("search-companies", {"searchText": re.sub(r"\(.*?\)", "", company).strip() or company, "limit": 5})
     time.sleep(LEVELS_GAP)
-    match = next((item for item in found if item["name"].lower() == company.lower()), None)
+    match = next((item for item in found if same_company(company, item["name"])), None)
     if not match:
         return None
     profile = levels_call("get-company", {"companyNameOrSlug": match["slug"]})
@@ -61,26 +79,52 @@ def download(url: str) -> tuple[bytes, str] | None:
 
 
 def icon(domain: str) -> tuple[bytes, str] | None:
-    """The site's own large icon, else Google's favicon for the domain."""
-    return download(f"https://{domain}/apple-touch-icon.png") or download(f"https://www.google.com/s2/favicons?domain={domain}&sz=128")
+    """The site's own large icon, else the favicon from Google's or DuckDuckGo's icon service."""
+    return (download(f"https://{domain}/apple-touch-icon.png") or download(f"https://www.{domain}/apple-touch-icon.png")
+            or download(f"https://www.google.com/s2/favicons?domain={domain}&sz=128") or download(f"https://icons.duckduckgo.com/ip3/{domain}.ico"))
 
 
-def update(limit: int = 15) -> str:
-    """Looks up logos for up to `limit` companies, busiest first, skipping ones checked in the last RETRY_DAYS."""
+def update(limit: int = 15, fixed: dict[str, str | None] | None = None) -> str:
+    """Saves logos for companies without one, busiest first. MyCareersFuture logos cost nothing, so only the Levels.fyi
+    lookups count toward `limit`. A company Levels.fyi didn't know is asked again after RETRY_DAYS.
+    `fixed` (config's logo_domains) sets a company's domain by hand where the name matched the wrong company; None means no logo."""
+    fixed = load_config().get("logo_domains", {}) if fixed is None else fixed
     LOGOS.mkdir(parents=True, exist_ok=True)
     index, now = load_index(), time.time()
     with db.connect() as connection:
         names = [row[0] for row in connection.execute(
             "SELECT company FROM jobs WHERE closed=0 AND duplicate=0 AND view_only=0 GROUP BY company ORDER BY count(*) DESC")]
-    todo = [name for name in names if name not in index or (not index[name].get("file") and now - index[name].get("checked", 0) > RETRY_DAYS * 86400)][:limit]
-    added = 0
+    for name, domain in fixed.items():  # redo a logo saved before its domain was fixed by hand
+        if name in index and index[name].get("domain") != domain:
+            if index[name].get("file"):
+                (LOGOS / index[name]["file"]).unlink(missing_ok=True)
+            del index[name]
+    todo = [name for name in names if not index.get(name, {}).get("file")
+            and (name in MCF_LOGOS or name not in index or now - index[name].get("checked", 0) > RETRY_DAYS * 86400)]
+    added = asked = 0
     for name in todo:
-        try:
-            domain = website(name)
-        except (OSError, ValueError, KeyError) as error:
-            return f"{added} logos added, stopped: {type(error).__name__}: {error}"[:300]
-        entry: dict = {"checked": now, "domain": domain}
-        found = icon(domain) if domain else None
+        found = download(MCF_LOGOS[name]) if name in MCF_LOGOS and name not in fixed else None
+        entry: dict = {"checked": now, "domain": index.get(name, {}).get("domain")}
+        if name in fixed:
+            entry["domain"] = fixed[name]
+            found = icon(fixed[name]) if fixed[name] else None
+        elif found:
+            entry["from"] = "mycareersfuture"
+        elif asked >= limit:
+            continue
+        else:
+            asked += 1
+            for attempt in range(4):
+                try:
+                    entry["domain"] = website(name)
+                    break
+                except ValueError as error:  # Levels.fyi's free limit is shared with the whole network, so it can run out early
+                    if "limit" not in str(error) or attempt == 3:
+                        return f"{added} logos added, stopped: {error}"[:300]
+                    time.sleep(30 * (attempt + 1))
+                except (OSError, KeyError) as error:
+                    return f"{added} logos added, stopped: {type(error).__name__}: {error}"[:300]
+            found = icon(entry["domain"]) if entry["domain"] else None
         if found:
             data, kind = found
             entry["file"] = f"{hashlib.sha256(name.lower().encode()).hexdigest()[:16]}.{kind}"
@@ -88,8 +132,10 @@ def update(limit: int = 15) -> str:
             added += 1
         index[name] = entry
         INDEX.write_text(json.dumps(index, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    return f"{added} logos added, {len(todo) - added} companies without one"
+    left = sum(1 for name in names if not index.get(name, {}).get("file"))
+    return f"{added} logos added, {left} companies still without one"
 
 
 if __name__ == "__main__":
+    mycareersfuture(load_config())  # fills MCF_LOGOS
     print(update(int(sys.argv[1]) if len(sys.argv) > 1 else 15))
