@@ -4,7 +4,9 @@ A local page of tech jobs in Singapore and remote, refreshed at 9am and 9pm.
 
 ![Searching for forward deployed roles, sorted by pay](docs/demo.gif)
 
-▶️ [Watch the 50-second demo with narration](docs/demo.mp4) (open it, then choose *View raw* to play or download it).
+**Watch with sound (52 seconds, narrated, example data):**
+
+https://github.com/user-attachments/assets/2d8c3859-e110-44cd-ab27-4eb32931d25d
 
 ## What it does
 
