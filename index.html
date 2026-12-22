@@ -433,6 +433,10 @@ $("fetch").onclick = async () => {
 document.addEventListener("click", event => {
   for (const drop of document.querySelectorAll("details.drop[open]")) if (!drop.contains(event.target)) drop.open = false;
 });
+document.addEventListener("visibilitychange", () => {  // pick up changes made outside this page, like statuses set from the terminal
+  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || document.querySelector("dialog[open]");
+  if (!document.hidden && !typing && !data.fetching) load();
+});
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape") return;
   for (const drop of document.querySelectorAll("details.drop[open]")) { drop.open = false; drop.querySelector("summary").focus(); }
