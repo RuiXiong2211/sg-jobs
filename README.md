@@ -12,7 +12,6 @@ https://github.com/user-attachments/assets/f71b292f-f7dc-40ea-91be-fcd92fde534c
 
 - **Reads jobs from the source.** It reads companies' own hiring systems (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Workday and others), MyCareersFuture, Hacker News' monthly "Who is hiring?" thread and Levels.fyi's job search (through its public MCP server), then keeps the tech roles in Singapore, remote, or open to APAC.
 - **Filters and sorting.** Search, pay, location, role, level and posting-date filters in a sidebar, with any you change shown as chips. Sort by newest or highest pay. Every job links to the company's pay data on Levels.fyi.
-- **Company logos.** Each fetch looks up a few more company websites through Levels.fyi and saves their icons in `assets/logos/`, which is committed so a fresh copy has them. Run `uv run logos.py 100` to fetch more at once. The logos belong to their companies and are shown only to identify them.
 - **Tracks your applications.** Shortlist jobs, keep notes, and track them under **My applications**. With Gmail connected, emails about your applications are suggested as status updates.
 - **Lists the sites it can't read.** The **Other job sites** tab links to sites whose rules don't allow automated reading, such as LinkedIn and Careers@Gov, so you can check them yourself. Add any job you find there with **Add a job link**.
 
