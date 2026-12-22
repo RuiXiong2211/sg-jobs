@@ -109,7 +109,7 @@ const LABELS = {
 };
 const DEFAULTS = { search: "", pay: null, payBasis: "max", unlisted: true, company: "", source: "all", region: ["singapore", "global"],
   role: ["software", "ai", "fde", "architect"], level: ["mid", "senior"], noAgency: false, sort: "newest" };
-const TABS = { jobs: "Jobs", mine: "My applications", companies: "Companies", sites: "Other job sites", govtech: "GovTech (view only)" };
+const TABS = { jobs: "Jobs", mine: "My applications", companies: "Companies", sites: "Other job sites" };
 const PAGE = 100;
 const $ = id => document.getElementById(id);
 let data = { jobs: [], runs: [], tracked: {}, fetching: false, mails: [], gmail: false }, tab = "jobs", shown = PAGE, filters = loadFilters();
@@ -324,13 +324,6 @@ const VIEWS = {
     return [el("h2", { textContent: `Sites to check yourself (${sites.length})` }),
       el("p", { className: "soft", textContent: "The app can't read these automatically. Found a job there? Add it with “Add a job link” to track it here. The list is in manual_sites in config.json." }),
       table(["Site", "What it covers", "Why it isn't automatic", "Link"], sites.map(site => [el("strong", { textContent: site.name }), site.covers || "", site.why || "", open(site)]))];
-  },
-  govtech() {
-    const jobs = data.jobs.filter(job => job.view_only && !job.closed).sort(SORTS.newest[1]);
-    return [el("div", { className: "bar" }, el("h2", { textContent: `GovTech has ${jobs.length} open roles` }), el("span", { className: "tag warn", textContent: "View only" })),
-      el("p", { className: "soft", textContent: "For curiosity only. These can't be shortlisted or applied to." }),
-      table(["Team", "Open roles"], countBy(jobs, job => job.team || "Not stated")),
-      el("h2", { textContent: "All roles", style: "margin:28px 0 10px" }), ...pagedList(jobs)];
   },
 };
 

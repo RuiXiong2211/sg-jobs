@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import db
 import mail
-from classify import level_of, role_of, title_key
+from classify import is_blocked, level_of, role_of, title_key
 from fetch import fetch_all
 from settings import ROOT, load_config, pay_target
 
@@ -19,6 +19,7 @@ PORT = 8799
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 MAX_BODY = 100_000
 SINGAPORE = timezone(timedelta(hours=8))
+APPLYING = ("shortlisted", "ready", "applied")  # statuses a blocked company's job can't be moved to
 fetching = threading.Lock()
 
 
@@ -105,11 +106,12 @@ def update_job(body: dict[str, Any]) -> dict[str, bool]:
     if notes is not None and (not isinstance(notes, str) or len(notes) > 5000):
         raise BadRequest("Notes must be text under 5,000 characters")
     with db.connect() as connection:
-        changed = connection.execute(
-            "UPDATE jobs SET status=coalesce(?, status), notes=coalesce(?, notes) WHERE id=? AND view_only=0",
-            (status, notes, str(body.get("id")))).rowcount
-    if not changed:
-        raise BadRequest("This job is view-only or doesn't exist")
+        row = connection.execute("SELECT company FROM jobs WHERE id=? AND view_only=0", (str(body.get("id")),)).fetchone()
+        if not row:
+            raise BadRequest("This job is view-only or doesn't exist")
+        if status in APPLYING and is_blocked(row["company"], load_config()["blocked"]):
+            raise BadRequest(f"{row['company']} is on your blocked list, so you can't apply there")
+        connection.execute("UPDATE jobs SET status=coalesce(?, status), notes=coalesce(?, notes) WHERE id=?", (status, notes, str(body.get("id"))))
     return {"ok": True}
 
 
@@ -126,8 +128,8 @@ def add_job(body: dict[str, Any]) -> dict[str, Any]:
         raise BadRequest("The link must start with http or https")
     with db.connect() as connection:
         rows = connection.execute("SELECT id, title, view_only FROM jobs WHERE lower(company)=lower(?) AND closed=0", (company,)).fetchall()
-        if any(row["view_only"] for row in rows) or "govtech" in company.lower():
-            raise BadRequest("GovTech is view-only")
+        if any(row["view_only"] for row in rows) or is_blocked(f"{company} {url}", load_config()["blocked"]):
+            raise BadRequest(f"{company} is on your blocked list, so you can't apply there")
         match = next((row["id"] for row in rows if title_key(row["title"]) == title_key(title)), None)
         if match:
             connection.execute("UPDATE jobs SET status='shortlisted', duplicate=0 WHERE id=?", (match,))

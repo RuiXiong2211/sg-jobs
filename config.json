@@ -54,7 +54,7 @@
     "Cisco": ["cisco.wd5", "Cisco_Careers"], "Broadcom": ["broadcom.wd1", "External_Career"], "Zoom": ["zoom.wd5", "Zoom"], "Snap": ["snapchat.wd1", "snap"], "Cloudera": ["cloudera.wd5", "external_career"],
     "F5": ["ffive.wd5", "f5jobs"], "Tencent": ["tencent.wd1", "tencent_careers"]
   },
-  "view_only": { "GovTech": "govtech" },
+  "view_only": {},
   "recruitee": { "OGP": "careers.open.gov.sg" },
   "collapse_cities": ["Speechify"],
   "mcf_searches": [
