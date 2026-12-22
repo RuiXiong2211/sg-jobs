@@ -1,6 +1,6 @@
 # SG tech jobs
 
-A local page of tech jobs in Singapore and remote, refreshed at 9am and 9pm.
+A page of tech jobs in Singapore and remote that runs on your own computer and refreshes itself twice a day.
 
 ![Searching for forward deployed roles, sorted by pay](docs/demo.gif)
 
@@ -10,20 +10,26 @@ https://github.com/user-attachments/assets/f71b292f-f7dc-40ea-91be-fcd92fde534c
 
 ## What it does
 
-- **Reads jobs from the source.** It reads companies' own hiring systems (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Workday and others), MyCareersFuture, Hacker News' monthly "Who is hiring?" thread and Levels.fyi's job search (through its public MCP server), then keeps the tech roles in Singapore, remote, or open to APAC.
+- **Reads jobs from the source.** It reads companies' own hiring systems (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Workday and others), MyCareersFuture, Hacker News' monthly "Who is hiring?" thread and Levels.fyi's job listings, then keeps the tech roles in Singapore, remote, or open to APAC.
 - **Filters and sorting.** Search, pay, location, role, level and posting-date filters in a sidebar, with any you change shown as chips. Sort by newest or highest pay. Every job links to the company's pay data on Levels.fyi.
 - **Tracks your applications.** Shortlist jobs, keep notes, and track them under **My applications**. With Gmail connected, emails about your applications are suggested as status updates.
 - **Lists the sites it can't read.** The **Other job sites** tab links to sites whose rules don't allow automated reading, such as LinkedIn and Careers@Gov, so you can check them yourself. Add any job you find there with **Add a job link**.
 
 ## Set up on a new computer
 
-1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then clone this repo.
-2. Fetch the first jobs with `uv run --no-dev fetch.py`. This takes about 2 minutes the first time.
-3. Turn on the daily fetch with `uv run --no-dev schedule.py`. Add `--remove` to turn it off.
-4. Copy `profile.example.json` to `profile.local.json`, then add your resume paths, pay target, answers and any companies to hide. Git ignores this file.
-5. Double-click `start.command` on a Mac or `start.bat` on Windows.
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then clone this repo. uv installs the right Python by itself.
+2. Copy `profile.example.json` to `profile.local.json`, then add your resume paths, monthly pay target, answers to common application questions and any companies to hide. Git ignores this file.
+3. Fetch the first jobs with `uv run --no-dev fetch.py`. This takes a few minutes.
+4. Turn on the twice-daily fetch (9am and 9pm) with `uv run --no-dev schedule.py`. Add `--remove` to turn it off. It runs only while the computer is on. On Linux it prints a crontab line to add instead.
+5. Double-click `start.command` on a Mac or `start.bat` on Windows. The page opens at http://127.0.0.1:8799. Only your computer can reach it. **Fetch now** at the top refreshes jobs at any time.
 
-Job statuses and notes are stored in `data/`, which isn't shared between computers.
+Everything stays on your computer. The app only contacts the job sites it reads, Levels.fyi, and Gmail if you connect it. Job statuses and notes are stored in `data/`, which isn't shared between computers.
+
+## Reading the list
+
+- **Pay** is in S$ a month, with the yearly figure beside it. Jobs from MyCareersFuture show the range the employer posted. Jobs tagged "via Levels.fyi" show Levels.fyi's base pay, converted from USD, which can be an estimate. Jobs with no pay listed are included unless you untick that box under the pay filter.
+- **"via …" tags** say where a job came from. A job without one came from the company's own careers site. **Agency** marks a recruiter's posting. The same job found in two places is shown once.
+- **"Couldn't refresh N sources"** is normal. Some sites rate-limit or block now and then, and their jobs from the last good fetch stay listed. **See which** shows them on the Companies tab.
 
 ## Connect Gmail (optional)
 
@@ -39,8 +45,21 @@ Set it up once:
 
 To check mail now, run `uv run mail.py`. To disconnect, run `uv run mail.py --disconnect`, then remove the app at [Google account permissions](https://myaccount.google.com/permissions). The sign-in token is kept in `data/`, which Git ignores.
 
-## Apply
+## Apply with Claude
 
-Shortlist jobs, open Claude Code in this folder and say "prepare my shortlist". Claude submits only the applications you confirm.
+You need [Claude Code](https://claude.com/claude-code) and the Claude in Chrome extension, plus your resumes and answers in `profile.local.json`.
 
-Companies and searches are in `config.json`.
+1. Shortlist jobs in the app.
+2. Open Claude Code in this folder and say "prepare my shortlist".
+3. Claude picks a resume for each job, fills in the application in Chrome and stops before Submit. It asks you anything your profile doesn't answer.
+4. It shows you every answer. It submits only the applications you confirm, then marks them applied.
+
+You do the logins, passwords and CAPTCHAs yourself. Some Workday sites block automated browsers; fill those in by hand.
+
+## Add companies and searches
+
+Everything the app reads is listed in `config.json`. To add a company, put its name and its ID on its hiring system under the matching key. The ID is in its job board's address: `"Acme": "acme"` under `greenhouse` for `boards.greenhouse.io/acme`, or under `ashby` for `jobs.ashbyhq.com/acme`. Searches for MyCareersFuture and Levels.fyi are under `mcf_searches` and `levels_searches`.
+
+## Development
+
+Python 3.14, standard library only. Checks: `uv run pytest -q`, `uv run ruff check .` and `uv run mypy .`.
