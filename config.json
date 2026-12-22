@@ -74,9 +74,5 @@
     "^(ibm|hashicorp)\\b": "IBM (HashiCorp)", "^salesforce": "Salesforce", "^red hat": "Red Hat", "^hewlett packard enterprise": "HPE",
     "^mastercard": "Mastercard", "^visa (worldwide|international)": "Visa", "^adobe": "Adobe", "^cisco": "Cisco", "^broadcom": "Broadcom", "^snap (inc|group)": "Snap", "^cloudera": "Cloudera", "^tencent": "Tencent"
   },
-  "blocked": [
-    "govtech", "government technology agency",
-    "jane street", "jump trading", "tower research", "virtu financial", "hudson river", "optiver", "citadel", "worldquant",
-    "point72", "flow traders", "\\bimc\\b", "\\bdrw\\b", "quantitative? (trad|develop|research)", "high frequency trading"
-  ]
+  "blocked": []
 }

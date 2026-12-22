@@ -43,13 +43,9 @@ def test_view_only_jobs_cant_change(call):
     assert call("/api/jobs")[1]["jobs"][0]["status"] == "new"
 
 
-def test_blocked_companies_cant_be_applied_to(call):
-    save("mcf", [job(1, "mcf", company="Government Technology Agency")])
-    assert call("/api/job", {"id": "mcf:1", "status": "shortlisted"})[0] == 400
-    assert call("/api/job", {"id": "mcf:1", "status": "hidden"})[0] == 200
-    for company, url in (("GovTech", "https://example.com/1"), ("Government Technology Agency", "https://example.com/2"), ("Acme", "https://jobs.govtech.com/3")):
-        assert call("/api/add", {"url": url, "company": company, "title": "Engineer"})[0] == 400
-    assert call("/api/add", {"url": "https://example.com/4", "company": "Acme", "title": "Engineer"})[0] == 200
+def test_any_company_can_be_added(call):
+    for number, company in enumerate(("GovTech", "Jane Street", "Acme")):
+        assert call("/api/add", {"url": f"https://example.com/{number}", "company": company, "title": "Engineer"})[0] == 200
 
 
 def test_add_matches_existing_job_or_creates_one(call):

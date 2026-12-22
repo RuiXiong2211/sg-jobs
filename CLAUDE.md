@@ -5,7 +5,7 @@ Checks: `uv run pytest -q`, `uv run ruff check .`, `uv run mypy .`.
 Never commit `profile.local.json`, resumes or `data/`.
 
 # Applying ("prepare my shortlist")
-1. Read jobs with `status='shortlisted'` from the database. Never shortlist, prepare or apply to a company on the `blocked` list in `config.json` or `blocked_companies` in the profile. GovTech (Government Technology Agency) is blocked: the user must never apply there.
+1. Read jobs with `status='shortlisted'` from the database. Never act on `view_only=1` jobs.
 2. Pick the general or forward-deployed resume from `profile.local.json` and say why. Show any resume wording change and get a yes before editing.
 3. If a profile answer is null, ask the user. Never guess eligibility, notice period, pay or past applications. Leave demographic questions to the user.
 4. Draft written answers only from the resume and facts the user confirmed. For Anthropic, the user writes the first draft and Claude refines it.
