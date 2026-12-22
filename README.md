@@ -4,9 +4,9 @@ A local page of tech jobs in Singapore and remote, refreshed at 9am and 9pm.
 
 ![Searching for forward deployed roles, sorted by pay](docs/demo.gif)
 
-**Watch with sound (49 seconds, narrated, example data):**
+**Watch with sound (46 seconds, narrated, example data):**
 
-https://github.com/user-attachments/assets/03a2a9a6-3b0e-4b86-ab32-331f9b64527b
+https://github.com/user-attachments/assets/f71b292f-f7dc-40ea-91be-fcd92fde534c
 
 ## What it does
 
