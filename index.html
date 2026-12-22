@@ -6,8 +6,8 @@
 <title>SG tech jobs</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6b50'/%3E%3Cpath d='M8 12h16v12H8zM13 12V8h6v4' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
 <style>
-:root { color-scheme: light dark; --bg:#f6f7f5; --panel:#fff; --ink:#1b211d; --soft:#5d6862; --line:#dde2de; --accent:#0b6b50; --accent-ink:#fff; --tint:#e4f1ec; --warn:#8a4b00; --warn-bg:#fdf0dc; }
-@media (prefers-color-scheme: dark) { :root { --bg:#121614; --panel:#1a201d; --ink:#e8ede9; --soft:#9aa69f; --line:#2e3732; --accent:#5cc7a2; --accent-ink:#0b1a14; --tint:#1d3329; --warn:#f0bd76; --warn-bg:#35280f; } }
+:root { color-scheme: light dark; --bg:#f6f7f5; --panel:#fff; --ink:#1b211d; --soft:#5d6862; --line:#dde2de; --accent:#0b6b50; --accent-ink:#fff; --tint:#e4f1ec; --warn:#8a4b00; --warn-bg:#fdf0dc; --picked-bg:#cdeadb; --picked-ink:#065039; }
+@media (prefers-color-scheme: dark) { :root { --bg:#121614; --panel:#1a201d; --ink:#e8ede9; --soft:#9aa69f; --line:#2e3732; --accent:#5cc7a2; --accent-ink:#0b1a14; --tint:#1d3329; --warn:#f0bd76; --warn-bg:#35280f; --picked-bg:#1f4a3a; --picked-ink:#8fe0c2; } }
 * { box-sizing: border-box; } [hidden] { display:none !important; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, sans-serif; }
 header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel); }
@@ -45,6 +45,11 @@ aside .on, aside .on > summary { background:var(--tint); border-color:var(--acce
 .actions .link { margin-left:4px; }
 .tag { background:var(--tint); border-radius:5px; padding:0 7px; font-size:13px; } .tag.warn, .notice { background:var(--warn-bg); color:var(--warn); }
 .notice { padding:9px 13px; border-radius:8px; margin-bottom:12px; } .tip { background:var(--tint); color:var(--ink); }
+.picked { background:var(--picked-bg); color:var(--picked-ink); border-color:var(--picked-ink); font-weight:600; min-width:8.5em; }
+.picked:disabled { opacity:1; } .picked .undo { display:none; }
+.picked:not(:disabled):hover, .picked:not(:disabled):focus-visible { background:var(--warn-bg); color:var(--warn); border-color:var(--warn); }
+.picked:not(:disabled):hover .done, .picked:not(:disabled):focus-visible .done { display:none; } .picked:not(:disabled):hover .undo, .picked:not(:disabled):focus-visible .undo { display:inline; }
+.job.chosen { border-color:var(--accent); box-shadow:inset 4px 0 0 var(--accent); }
 .status-line { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; border:1px solid var(--line); border-radius:8px; padding:6px 8px 6px 12px; margin-bottom:12px; font-size:14px; color:var(--soft); background:var(--panel); }
 .status-line button { padding:2px 9px; font-size:13px; } .x { border-color:transparent !important; }
 .description { margin-top:12px; border-top:1px solid var(--line); padding-top:4px; max-width:75ch; overflow-wrap:anywhere; }
@@ -288,13 +293,16 @@ function dateLine(job) {
 }
 function jobCard(job) {
   const pay = job.salary_max ? `${money(job.salary_min)} – ${money(job.salary_max)} a month` : "Pay not listed";
-  const card = el("article", { className: "job" });
+  const chosen = job.status !== "new", shortlisted = job.status === "shortlisted";
+  const card = el("article", { className: "job" + (tab === "jobs" && chosen ? " chosen" : "") });
   const actions = el("div", { className: "actions" });
   if (tab === "jobs" && !job.view_only) {
-    const chosen = job.status !== "new", shortlisted = job.status === "shortlisted";
-    actions.append(el("button", { id: `pick-${job.id}`, ariaPressed: String(chosen), className: chosen ? "on" : "primary", disabled: chosen && !shortlisted,
-      textContent: shortlisted ? "✓ Shortlisted" : chosen ? LABELS.status[job.status] : "Shortlist", title: shortlisted ? "Click to take it off your shortlist" : "",
-      onclick: () => shortlisted ? setJob(job, { status: "new" }, "Removed from your shortlist.") : setJob(job, { status: "shortlisted" }, "Shortlisted. It's under My applications.") }));
+    // Shortlisted reads as done (check mark, green tint) and turns into "Remove" on hover, so the click's effect is never a surprise.
+    const label = shortlisted ? [el("span", { className: "done", textContent: "✓ Shortlisted" }), el("span", { className: "undo", textContent: "✕ Remove" })]
+      : [chosen ? `✓ ${LABELS.status[job.status]}` : "Shortlist"];
+    actions.append(el("button", { id: `pick-${job.id}`, ariaPressed: String(chosen), className: chosen ? "picked" : "primary", disabled: chosen && !shortlisted,
+      ariaLabel: shortlisted ? "Shortlisted. Click to take it off your shortlist" : null, title: shortlisted ? "Take it off your shortlist" : "",
+      onclick: () => shortlisted ? setJob(job, { status: "new" }, "Removed from your shortlist.") : setJob(job, { status: "shortlisted" }, "Shortlisted. It's under My applications.") }, ...label));
   }
   if (tab === "mine") {
     const select = el("select", { id: `status-${job.id}`, ariaLabel: `Status of ${job.title}`,
