@@ -4,6 +4,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import db
+import mail
 from settings import load_config
 from sources import all_sources, exchange_rates
 
@@ -44,6 +45,8 @@ def run_sources(only: list[str] | None) -> None:
             print(f"{time.monotonic() - started:5.1f}s {name}: {message}", flush=True)
     with db.connect() as connection:
         db.link_duplicates(connection)
+    if (mail_result := mail.check_and_record()) is not None:
+        print(f"{time.monotonic() - started:5.1f}s gmail: {mail_result}", flush=True)
 
 
 if __name__ == "__main__":

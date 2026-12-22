@@ -20,7 +20,12 @@ CREATE TABLE IF NOT EXISTS jobs (
   status TEXT NOT NULL DEFAULT 'new', notes TEXT NOT NULL DEFAULT '', first_seen TEXT NOT NULL, last_seen TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS runs (source TEXT PRIMARY KEY, at TEXT NOT NULL, count INTEGER, error TEXT);
+CREATE TABLE IF NOT EXISTS mails (
+  id TEXT PRIMARY KEY, thread_id TEXT NOT NULL, received TEXT NOT NULL, sender TEXT NOT NULL, subject TEXT NOT NULL, snippet TEXT NOT NULL,
+  kind TEXT NOT NULL, job_id TEXT, candidates TEXT NOT NULL DEFAULT '[]', state TEXT NOT NULL DEFAULT 'open'
+);
 """
+MAIL_FIELDS = ("id", "thread_id", "received", "sender", "subject", "snippet", "kind", "job_id", "candidates", "state")
 
 
 def now() -> str:
@@ -52,6 +57,11 @@ def save_jobs(db: sqlite3.Connection, source: str, jobs: list[dict[str, Any]]) -
 
 def save_run(db: sqlite3.Connection, source: str, count: int | None, error: str | None) -> None:
     db.execute("INSERT OR REPLACE INTO runs VALUES (?, ?, ?, ?)", (source, now(), count, error))
+
+
+def save_mails(db: sqlite3.Connection, mails: list[dict[str, Any]]) -> None:
+    db.executemany(f"INSERT OR IGNORE INTO mails ({', '.join(MAIL_FIELDS)}) VALUES ({', '.join('?' * len(MAIL_FIELDS))})",
+                   [tuple(mail[field] for field in MAIL_FIELDS) for mail in mails])
 
 
 def open_count(db: sqlite3.Connection, source: str) -> int:

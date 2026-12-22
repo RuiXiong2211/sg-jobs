@@ -19,13 +19,23 @@ button { cursor:pointer; } button:hover { border-color:var(--accent); } button:d
 .primary, nav [aria-current=true] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
 nav button { border-color:transparent; }
 .soft { color:var(--soft); font-size:13px; }
-main { display:grid; grid-template-columns:270px minmax(0,1fr); gap:24px; padding:20px 24px 60px; max-width:1360px; margin:auto; }
-main.wide { grid-template-columns:minmax(0,1fr); } main.wide aside { display:none; }
-aside { display:flex; flex-direction:column; gap:18px; }
+main { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; padding:16px 24px 60px; max-width:1360px; margin:auto; }
+main.wide aside, main.wide #chips { display:none; }
+aside { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+aside #search { width:240px; } aside select { max-width:230px; }
 fieldset { border:0; padding:0; margin:0; min-width:0; } legend, .legend { font-weight:600; padding:0; margin-bottom:6px; }
-label.check { display:flex; gap:8px; align-items:center; padding:2px 0; }
+label.check { display:flex; gap:8px; align-items:center; padding:2px 0; white-space:nowrap; }
 input[type=checkbox], input[type=range] { accent-color:var(--accent); } input[type=range] { width:100%; margin:8px 0; }
-aside select, aside input[type=search] { width:100%; } .pay { display:flex; gap:8px; align-items:center; } .pay input { width:100px; }
+.pay { display:flex; gap:8px; align-items:center; } .pay input { width:100px; }
+details.drop { position:relative; } details.drop > summary { list-style:none; cursor:pointer; border:1px solid var(--line); border-radius:7px; padding:6px 11px; white-space:nowrap; }
+details.drop > summary::-webkit-details-marker { display:none; } details.drop > summary::after { content:" ▾"; color:var(--soft); }
+details.drop[open] > summary { border-color:var(--accent); }
+.menu { position:absolute; z-index:20; top:calc(100% + 6px); left:0; min-width:250px; background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:12px; box-shadow:0 8px 24px #0003; display:grid; gap:4px; }
+aside .on, aside .on > summary { background:var(--tint); border-color:var(--accent); font-weight:600; }
+#chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; } #chips:empty { display:none; }
+.chip { display:inline-flex; align-items:center; gap:6px; background:var(--accent); color:var(--accent-ink); border:0; border-radius:999px; padding:4px 6px 4px 12px; font-size:14px; font-weight:600; }
+.chip span { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#fff3; font-size:15px; line-height:1; }
+.chip.subtle { background:var(--tint); color:var(--ink); font-weight:500; }
 .bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
 .job { background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:13px 16px; margin-bottom:8px; }
 .job-top { display:flex; gap:16px; align-items:flex-start; } .job-main { flex:1; min-width:0; }
@@ -38,7 +48,8 @@ aside select, aside input[type=search] { width:100%; } .pay { display:flex; gap:
 .scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; background:var(--panel); } th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
 td button { padding:2px 9px; } dialog { border:1px solid var(--line); border-radius:12px; background:var(--panel); color:inherit; width:min(460px,92vw); padding:20px; } dialog::backdrop { background:#0008; }
 dialog form { display:grid; gap:12px; } dialog label { display:grid; gap:4px; } .row { display:flex; gap:8px; justify-content:flex-end; }
-@media (max-width:800px) { main { grid-template-columns:minmax(0,1fr); padding:14px; } header { padding:12px 14px; } .job-top { flex-direction:column; gap:6px; } .side { text-align:left; }
+@media (max-width:800px) { main { padding:14px; } header { padding:12px 14px; } .job-top { flex-direction:column; gap:6px; } .side { text-align:left; }
+  aside > *, aside #search, aside select { width:100%; max-width:none; } .menu { position:static; box-shadow:none; margin-top:6px; } details.drop > summary { min-height:44px; display:flex; align-items:center; }
   #filterToggle { display:block; width:100%; min-height:44px; } main:not(.filtering) aside { display:none; } aside select, aside input[type=search], header button, #view select { min-height:44px; }
   .actions button, .actions select, td button { min-height:40px; padding:6px 14px; } label.check { min-height:36px; } input[type=range] { height:36px; margin:0; } }
 </style>
@@ -56,21 +67,25 @@ dialog form { display:grid; gap:12px; } dialog label { display:grid; gap:4px; } 
   <button id="filterToggle" aria-expanded="false" aria-controls="filters">Filters</button>
   <aside id="filters" aria-label="Filters">
     <input type="search" id="search" placeholder="Search title or company" aria-label="Search title or company">
-    <fieldset>
-      <legend>Monthly pay (SGD)</legend>
-      <div class="pay"><input type="number" id="payNumber" min="8000" max="40000" step="100" aria-label="Monthly pay in SGD"><span class="soft" id="payYear"></span></div>
-      <input type="range" id="payRange" min="8000" max="30000" step="500" aria-label="Monthly pay slider">
-      <select id="payBasis" aria-label="How to compare pay"><option value="max">Range reaches this</option><option value="min">Range starts at this</option></select>
-      <label class="check"><input type="checkbox" id="unlisted">Include jobs with no pay listed</label>
-    </fieldset>
-    <div><label class="legend" for="company">Company</label><select id="company"></select></div>
-    <div><label class="legend" for="source">Source</label><select id="source"><option value="all">All sources</option><option value="direct">Target companies' own sites</option><option value="mcf">MyCareersFuture</option></select></div>
-    <fieldset id="region"><legend>Location</legend></fieldset>
-    <fieldset id="role"><legend>Role</legend></fieldset>
-    <fieldset id="level"><legend>Level</legend></fieldset>
-    <label class="check"><input type="checkbox" id="noAgency">Hide recruitment agencies</label>
+    <select id="company" aria-label="Company"></select>
+    <details class="drop" id="payDrop"><summary id="paySummary">Pay</summary>
+      <fieldset class="menu">
+        <legend>Monthly pay (SGD)</legend>
+        <div class="pay"><input type="number" id="payNumber" min="8000" max="40000" step="100" aria-label="Monthly pay in SGD"><span class="soft" id="payYear"></span></div>
+        <input type="range" id="payRange" min="8000" max="30000" step="500" aria-label="Monthly pay slider">
+        <select id="payBasis" aria-label="How to compare pay"><option value="max">Range reaches this</option><option value="min">Range starts at this</option></select>
+        <label class="check"><input type="checkbox" id="unlisted">Include jobs with no pay listed</label>
+      </fieldset>
+    </details>
+    <details class="drop" id="regionDrop"><summary id="regionSummary">Location</summary><fieldset class="menu" id="region"><legend>Location</legend></fieldset></details>
+    <details class="drop" id="roleDrop"><summary id="roleSummary">Role</summary><fieldset class="menu" id="role"><legend>Role</legend></fieldset></details>
+    <details class="drop" id="levelDrop"><summary id="levelSummary">Level</summary><fieldset class="menu" id="level"><legend>Level</legend></fieldset></details>
+    <select id="source" aria-label="Source"><option value="all">All sources</option><option value="direct">Target companies' own sites</option><option value="mcf">MyCareersFuture</option></select>
+    <label class="check"><input type="checkbox" id="noAgency">Hide agencies</label>
+    <span class="grow"></span>
     <button id="reset">Reset filters</button>
   </aside>
+  <div id="chips" aria-label="Active filters"></div>
   <section id="view" aria-live="off"></section>
 </main>
 <dialog id="addDialog" aria-labelledby="addTitle">
@@ -90,14 +105,15 @@ const LABELS = {
   role: { software: "Software and backend", ai: "AI and machine learning", fde: "Forward deployed", architect: "Solutions architect", other: "Other tech (data, security, mobile…)" },
   level: { mid: "Mid", senior: "Senior", lead: "Lead, staff, principal", manager: "Manager", junior: "Intern, graduate, junior" },
   status: { new: "New", shortlisted: "Shortlisted", ready: "Ready to confirm", applied: "Applied", rejected: "Rejected", hidden: "Hidden" },
+  mail: { rejected: "Rejection", offer: "Offer", interview: "Interview or next step", applied: "Application received", update: "Update" },
 };
 const DEFAULTS = { search: "", pay: null, payBasis: "max", unlisted: true, company: "", source: "all", region: ["singapore", "global"],
   role: ["software", "ai", "fde", "architect"], level: ["mid", "senior"], noAgency: false, sort: "newest" };
 const TABS = { jobs: "Jobs", mine: "My applications", companies: "Companies", govtech: "GovTech (view only)" };
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-let data = { jobs: [], runs: [], tracked: {}, fetching: false }, tab = "jobs", shown = PAGE, filters = loadFilters();
-const openDetails = new Map(), drafts = new Map();
+let data = { jobs: [], runs: [], tracked: {}, fetching: false, mails: [], gmail: false }, tab = "jobs", shown = PAGE, filters = loadFilters();
+const openDetails = new Map(), drafts = new Map(), mailPicks = new Map();
 
 function loadFilters() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem("filters") || "{}") }; } catch { return { ...DEFAULTS }; }
@@ -214,6 +230,43 @@ function noteEditor(job) {
   return [box, el("div", { className: "actions" }, el("button", { className: "primary", textContent: "Save note", onclick: save }),
     el("button", { textContent: "Cancel", onclick: () => { drafts.delete(job.id); render(); } }))];
 }
+function suggestion(kind, status) {
+  if (kind === "rejected") return status === "rejected" ? null : "rejected";
+  return ["applied", "interview", "offer"].includes(kind) && ["new", "shortlisted", "ready"].includes(status) ? "applied" : null;
+}
+function mailCard(mail) {
+  const options = mail.candidates.length ? mail.candidates : data.jobs.filter(job => !job.view_only && ["shortlisted", "ready", "applied"].includes(job.status));
+  const picked = mailPicks.get(mail.id) ?? mail.job_id ?? (options.length === 1 ? options[0].id : "");
+  const job = options.find(item => item.id === picked), status = job && suggestion(mail.kind, job.status);
+  const actions = el("div", { className: "actions" });
+  if (options.length > 1) actions.append(el("select", { id: `mailjob-${mail.id}`, ariaLabel: `Job that the email “${mail.subject}” is about`, onchange: event => { mailPicks.set(mail.id, event.target.value); render(); } },
+    el("option", { value: "", textContent: "Which job is this about?" }),
+    ...options.map(item => el("option", { value: item.id, selected: item.id === picked, textContent: `${item.company}: ${item.title} (${LABELS.status[item.status]})` }))));
+  if (options.length) actions.append(el("button", { id: `mailok-${mail.id}`, className: "primary", disabled: !job, onclick: () => mailAction(mail, { action: "accept", job_id: picked }),
+    textContent: status ? `Mark ${LABELS.status[status].toLowerCase()} and add note` : "Add to notes" }));
+  actions.append(el("button", { id: `maildismiss-${mail.id}`, textContent: "Dismiss", onclick: () => mailAction(mail, { action: "dismiss" }) }),
+    el("a", { className: "soft", style: "align-self:center;margin-left:4px", target: "_blank", rel: "noopener noreferrer",
+      href: `https://mail.google.com/mail/#all/${encodeURIComponent(mail.thread_id)}`, textContent: "Open in Gmail" }));
+  return el("article", { className: "job" },
+    el("div", { className: "meta", style: "margin:0 0 4px" }, el("span", { className: "tag" + (mail.kind === "rejected" ? " warn" : ""), textContent: LABELS.mail[mail.kind] }),
+      el("span", { className: "soft", textContent: `${ago(mail.received)}, from ${mail.sender}` })),
+    el("div", { className: "job-title", textContent: mail.subject }), el("div", { className: "soft", textContent: mail.snippet }),
+    options.length === 1 && job ? el("div", { style: "margin-top:4px", textContent: `About: ${job.company}, ${job.title} (${LABELS.status[job.status]})` }) : null,
+    !mail.candidates.length ? el("div", { className: "soft", style: "margin-top:4px", textContent: options.length ? "Couldn't tell which job this is. Choose it from your applications."
+      : "Couldn't match this to a job. Add the job with “Add a job link” first, or dismiss this." }) : null, actions);
+}
+async function mailAction(mail, body) {
+  try { await api("/api/mail", { id: mail.id, ...body }); mailPicks.delete(mail.id); await load(); } catch (error) { alertLine(error.message); }
+}
+function mailSection() {
+  const run = data.runs.find(item => item.source === "gmail"), nodes = [];
+  if (!data.gmail) nodes.push(el("p", { className: "soft", textContent: "Connect Gmail to see emails about your applications here. See “Connect Gmail” in README.md." }));
+  else if (run?.error) nodes.push(el("div", { className: "notice", role: "alert", textContent: `Couldn't check Gmail: ${run.error}` }));
+  if (data.mails.length) nodes.push(el("h2", { textContent: `New job emails (${data.mails.length})`, style: "margin-top:18px" }),
+    el("p", { className: "soft", textContent: "Matched by company name, so check the job before you confirm. Nothing changes until you click." }), ...data.mails.map(mailCard));
+  else if (data.gmail && !run?.error) nodes.push(el("p", { className: "soft", textContent: run ? `No new job emails. Gmail checked ${ago(run.at).toLowerCase()}.` : "Gmail will be checked on the next fetch." }));
+  return nodes;
+}
 function pagedList(jobs) {
   const nodes = jobs.slice(0, shown).map(jobCard);
   if (jobs.length > shown) nodes.push(el("button", { textContent: `Show ${Math.min(PAGE, jobs.length - shown)} more`, onclick: () => { shown += PAGE; render(); } }));
@@ -236,7 +289,7 @@ const VIEWS = {
     const sort = el("select", { id: "sort", ariaLabel: "Sort", onchange: event => { filters.sort = event.target.value; changed(); } });
     for (const [value, [label]] of Object.entries(SORTS)) sort.append(el("option", { value, textContent: label, selected: value === filters.sort }));
     const listed = jobs.filter(job => job.salary_max).length;
-    return [el("div", { className: "bar" }, el("h2", { textContent: `${jobs.length.toLocaleString()} jobs` }),
+    return [el("div", { className: "bar" }, el("h2", { textContent: `${jobs.length.toLocaleString()} jobs${filters.company ? ` at ${filters.company}` : ""}` }),
       el("span", { className: "soft", textContent: `${listed} list their pay, ${jobs.length - listed} don't` }), el("span", { className: "grow" }), sort),
       ...(jobs.length ? pagedList(jobs) : [el("p", { textContent: "No jobs match these filters. Try lowering the pay or adding more levels." })])];
   },
@@ -247,7 +300,7 @@ const VIEWS = {
       if (jobs.length) nodes.push(el("h2", { textContent: `${LABELS.status[status]} (${jobs.length})`, style: "margin-top:18px" }), ...jobs.map(jobCard));
     }
     return [el("p", { className: "notice tip", textContent: "To apply, open Claude Code in the sg-jobs folder and say “prepare my shortlist”. Claude shows you every answer first and submits only the applications you confirm." }),
-      ...(nodes.length ? nodes : [el("p", { textContent: "Nothing here yet. Shortlist jobs from the Jobs tab." })])];
+      ...mailSection(), ...(nodes.length ? nodes : [el("p", { textContent: "Nothing here yet. Shortlist jobs from the Jobs tab." })])];
   },
   companies() {
     const jobs = openJobs(), matching = new Map(countBy(jobs.filter(job => matches({ ...job, company: filters.company || job.company })), job => job.company));
@@ -275,10 +328,12 @@ function render() {
   const focused = document.activeElement, focusId = focused?.id, caret = focused?.selectionStart;
   $("tabs").replaceChildren(...Object.entries(TABS).map(([key, label]) => {
     const count = key === "mine" ? data.jobs.filter(job => ["shortlisted", "ready"].includes(job.status)).length : 0;
-    return el("button", { id: `tab-${key}`, textContent: label + (count ? ` (${count})` : ""), ariaCurrent: String(key === tab), onclick: () => { tab = key; shown = PAGE; render(); scrollTo(0, 0); } });
+    const mails = key === "mine" ? data.mails.length : 0;
+    return el("button", { id: `tab-${key}`, textContent: label + (count ? ` (${count})` : "") + (mails ? ` · ${mails} email${mails > 1 ? "s" : ""}` : ""), ariaCurrent: String(key === tab), onclick: () => { tab = key; shown = PAGE; render(); scrollTo(0, 0); } });
   }));
   $("main").classList.toggle("wide", tab !== "jobs" && tab !== "companies");
   $("filterToggle").hidden = $("main").classList.contains("wide");
+  filterBar();
   $("view").replaceChildren(...failures(), ...VIEWS[tab]());
   restoreFocus(focusId, caret);
   const last = data.runs.map(run => run.at).sort().at(-1);
@@ -293,11 +348,39 @@ function restoreFocus(id, caret) {
   if (target.tagName === "TEXTAREA") target.setSelectionRange(caret, caret);
 }
 function failures() {
-  const failed = data.runs.filter(run => run.error);
+  const failed = data.runs.filter(run => run.error && run.source !== "gmail");
   if (!failed.length) return [];
   return [el("div", { className: "notice", textContent: `Couldn't refresh ${failed.length > 6 ? `${failed.length} sources` : failed.map(run => run.source).join(", ")}. Showing the jobs from before.`, title: failed.map(run => `${run.source}: ${run.error}`).join("\n") })];
 }
 function changed() { localStorage.setItem("filters", JSON.stringify(filters)); shown = PAGE; render(); }
+
+const GROUPS = { region: "Location", role: "Role", level: "Level" };
+const every = name => Object.keys(LABELS[name]);
+const narrowed = name => filters[name].length !== every(name).length;
+function filterBar() {
+  for (const name of Object.keys(GROUPS)) {
+    const list = filters[name];
+    $(`${name}Summary`).textContent = `${GROUPS[name]}: ${!narrowed(name) ? "All" : list.length === 1 ? LABELS[name][list[0]] : list.length ? `${list.length} of ${every(name).length}` : "None"}`;
+    $(`${name}Drop`).classList.toggle("on", narrowed(name));
+  }
+  $("paySummary").textContent = filters.pay > 8000 ? `Pay: ${money(filters.pay)}+` : "Pay: Any";
+  $("payDrop").classList.toggle("on", filters.pay > 8000 || !filters.unlisted);
+  $("search").classList.toggle("on", Boolean(filters.search));
+  $("company").classList.toggle("on", Boolean(filters.company));
+  $("source").classList.toggle("on", filters.source !== "all");
+  $("noAgency").parentElement.classList.toggle("on", filters.noAgency);
+  const chip = (text, clear, strong = true) => el("button", { className: "chip" + (strong ? "" : " subtle"), ariaLabel: `Remove filter: ${text}`, title: "Remove this filter",
+    onclick: () => { clear(); syncFilters(); changed(); } }, text, el("span", { textContent: "×", ariaHidden: "true" }));
+  const chips = [];
+  if (filters.company) chips.push(chip(`Company: ${filters.company}`, () => { filters.company = ""; }));
+  if (filters.search) chips.push(chip(`Search: “${filters.search}”`, () => { filters.search = ""; }));
+  if (filters.pay > 8000) chips.push(chip(`Pay ${filters.payBasis === "max" ? "reaches" : "starts at"} ${money(filters.pay)}`, () => { filters.pay = 8000; }));
+  if (!filters.unlisted) chips.push(chip("Pay listed only", () => { filters.unlisted = true; }));
+  if (filters.source !== "all") chips.push(chip(`Source: ${$("source").selectedOptions[0].textContent}`, () => { filters.source = "all"; }));
+  if (filters.noAgency) chips.push(chip("No agencies", () => { filters.noAgency = false; }));
+  for (const name of Object.keys(GROUPS)) if (narrowed(name)) chips.push(chip(`${GROUPS[name]}: ${filters[name].map(value => LABELS[name][value]).join(", ") || "None"}`, () => { filters[name] = every(name); }, false));
+  $("chips").replaceChildren(...(chips.length ? [el("span", { className: "soft", textContent: "Filtering by" }), ...chips] : []));
+}
 
 function setPay(value) {
   filters.pay = Math.max(8000, Number(value) || 8000);
@@ -337,7 +420,14 @@ $("fetch").onclick = async () => {
   render();
   try { await api("/api/fetch", {}); setTimeout(load, 5000); } catch (error) { data.fetching = false; render(); alertLine(error.message); }
 };
-$("filterToggle").onclick = event => { event.target.ariaExpanded = String($("main").classList.toggle("filtering")); };
+document.addEventListener("click", event => {
+  for (const drop of document.querySelectorAll("details.drop[open]")) if (!drop.contains(event.target)) drop.open = false;
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  for (const drop of document.querySelectorAll("details.drop[open]")) { drop.open = false; drop.querySelector("summary").focus(); }
+});
+$("filterToggle").onclick =event => { event.target.ariaExpanded = String($("main").classList.toggle("filtering")); };
 $("add").onclick = () => { $("addError").textContent = ""; $("addDialog").showModal(); };
 $("addCancel").onclick = () => $("addDialog").close();
 $("addForm").onsubmit = async event => {

@@ -1,14 +1,16 @@
 import hashlib
 import json
 import socket
+import sqlite3
 import threading
 import webbrowser
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import db
+import mail
 from classify import level_of, role_of, title_key
 from fetch import fetch_all
 from settings import ROOT, load_config, pay_target
@@ -16,6 +18,7 @@ from settings import ROOT, load_config, pay_target
 PORT = 8799
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 MAX_BODY = 100_000
+SINGAPORE = timezone(timedelta(hours=8))
 fetching = threading.Lock()
 
 
@@ -50,7 +53,41 @@ def list_jobs() -> dict[str, Any]:
             "salary_from_mcf, closed, status, notes, first_seen FROM jobs WHERE duplicate=0 AND (closed=0 OR status NOT IN ('new', 'hidden'))")
         jobs = [dict(row) for row in rows]
         runs = [dict(row) for row in connection.execute("SELECT * FROM runs ORDER BY source")]
-    return {"jobs": jobs, "runs": runs, "fetching": fetching.locked(), "tracked": tracked_companies(), "pay_target": pay_target()}
+        mails = list_mails(connection)
+    return {"jobs": jobs, "runs": runs, "fetching": fetching.locked(), "tracked": tracked_companies(), "pay_target": pay_target(),
+            "mails": mails, "gmail": mail.connected()}
+
+
+def list_mails(connection: sqlite3.Connection) -> list[dict[str, Any]]:
+    mails = []
+    for row in connection.execute("SELECT * FROM mails WHERE state='open' ORDER BY received DESC LIMIT 100").fetchall():
+        ids = json.loads(row["candidates"])
+        jobs = connection.execute(f"SELECT id, company, title, status FROM jobs WHERE id IN ({', '.join('?' * len(ids))})", ids).fetchall() if ids else []
+        mails.append(dict(row) | {"candidates": [dict(job) for job in jobs]})
+    return mails
+
+
+def update_mail(body: dict[str, Any]) -> dict[str, Any]:
+    action = body.get("action")
+    if action not in ("accept", "dismiss"):
+        raise BadRequest("Unknown action")
+    with db.connect() as connection:
+        row = connection.execute("SELECT * FROM mails WHERE id=? AND state='open'", (str(body.get("id")),)).fetchone()
+        if not row:
+            raise BadRequest("This email was already handled")
+        if action == "dismiss":
+            connection.execute("UPDATE mails SET state='dismissed' WHERE id=?", (row["id"],))
+            return {"ok": True}
+        job_id = str(body.get("job_id") or row["job_id"] or "")
+        job = connection.execute("SELECT status, notes FROM jobs WHERE id=? AND view_only=0", (job_id,)).fetchone()
+        if not job:
+            raise BadRequest("Choose the job this email is about")
+        status = mail.suggested_status(row["kind"], job["status"])
+        received = datetime.fromisoformat(row["received"]).astimezone(SINGAPORE).date().isoformat()
+        notes = f"{job['notes']}\n{received} Mail: {mail.NOTE[row['kind']]}: {row['subject']}".strip()[-5000:]
+        connection.execute("UPDATE jobs SET status=coalesce(?, status), notes=? WHERE id=?", (status, notes, job_id))
+        connection.execute("UPDATE mails SET state='done', job_id=? WHERE id=?", (job_id, row["id"]))
+    return {"ok": True, "status": status}
 
 
 def job_description(job_id: str) -> dict[str, str]:
@@ -155,6 +192,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise BadRequest("Send a JSON object")
             if self.path == "/api/job":
                 self.reply_json(update_job(body))
+            elif self.path == "/api/mail":
+                self.reply_json(update_mail(body))
             elif self.path == "/api/add":
                 self.reply_json(add_job(body))
             elif self.path == "/api/fetch":

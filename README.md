@@ -12,6 +12,20 @@ A local page of tech jobs in Singapore and remote, refreshed at 9am and 9pm.
 
 Job statuses and notes are stored in `data/`, which isn't shared between computers.
 
+## Connect Gmail (optional)
+
+Each fetch also reads the last 30 days of Gmail for emails about your applications: confirmations, rejections, interview invites and offers. They show under **My applications** with a suggested change, such as "Mark rejected and add note". Nothing changes until you click. The app asks Google for read-only access, so it can't send, delete or label mail.
+
+Set it up once:
+
+1. In [Google Cloud console](https://console.cloud.google.com/), create a project, then enable the **Gmail API** under *APIs & Services → Library*.
+2. Open *Google Auth Platform*, choose **Get started**, name the app (say, sg-jobs), choose **External**, and enter your email.
+3. Under *Audience*, choose **Publish app**. If it stays in Testing, Google signs you out every 7 days.
+4. Under *Clients*, create a **Desktop app** client, download its JSON file and save it as `data/google_client.json`.
+5. Run `uv run mail.py --connect` and sign in. Google warns that the app isn't verified, because you made it yourself. Choose *Advanced → Go to sg-jobs*.
+
+To check mail now, run `uv run mail.py`. To disconnect, run `uv run mail.py --disconnect`, then remove the app at [Google account permissions](https://myaccount.google.com/permissions). The sign-in token is kept in `data/`, which Git ignores.
+
 ## Apply
 
 Shortlist jobs, open Claude Code in this folder and say "prepare my shortlist". Claude submits only the applications you confirm.
