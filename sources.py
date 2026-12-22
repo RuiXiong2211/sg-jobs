@@ -131,6 +131,48 @@ def ashby(company: str, slug: str, fx: Fx) -> list[Job]:
     return kept(jobs)
 
 
+def parse_hn(post: dict, fx: Fx) -> Job | None:
+    """A top-level comment in "Ask HN: Who is hiring?", which by convention starts with "Company | Role | Location | ..."."""
+    raw = post.get("text") or ""
+    text, header = plain(raw.replace("<p>", "\n<p>")), plain(re.split(r"<p>|<br>", raw, maxsplit=1)[0])  # HN never closes its <p> tags
+    parts = [part.strip() for part in header.split("|") if part.strip()]
+    if len(parts) < 2:
+        return None
+    title = next((part for part in parts[1:] if role_of(part)), None)
+    if not title:
+        return None
+    company = re.sub(r"\s*\(.*?\)\s*$", "", parts[0]).strip()[:100]
+    location = "; ".join(part for part in parts[1:] if part != title)
+    return make_job("hn", post["id"], company, title[:200], f"https://news.ycombinator.com/item?id={post['id']}", location, post.get("created_at"),
+                    remote=bool(re.search(r"\bremote\b", header, re.IGNORECASE)), description=text, salary=salary_in(text, fx))
+
+
+def hacker_news(fx: Fx) -> list[Job]:
+    """This month's "Ask HN: Who is hiring?" thread, read through Hacker News' public search API."""
+    stories = get_json("https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=10")["hits"]
+    story = next((hit for hit in stories if hit["title"].lower().startswith("ask hn: who is hiring")), None)
+    if not story:
+        raise ValueError("couldn't find this month's Who is hiring thread")
+    thread = get_json(f"https://hn.algolia.com/api/v1/items/{story['objectID']}")
+    return kept([parse_hn(post, fx) for post in thread.get("children") or []])
+
+
+def workable(company: str, slug: str, _: Fx) -> list[Job]:
+    jobs: list[Job | None] = []
+    page: dict[str, Any] = {"query": "", "location": []}
+    for _page in range(MAX_PAGES):
+        data = get_json(f"https://apply.workable.com/api/v3/accounts/{slug}/jobs", page)
+        for item in data["results"]:
+            places = [", ".join(part for part in (place.get("city"), place.get("country")) if part) for place in item.get("locations") or [item.get("location") or {}]]
+            remote = bool(item.get("remote")) or item.get("workplace") == "remote"
+            jobs.append(make_job(slug, item["shortcode"], company, item["title"], f"https://apply.workable.com/{slug}/j/{item['shortcode']}/",
+                                 "; ".join(place for place in places if place) + ("; Remote" if remote else ""), item.get("published"), remote=remote))
+        if not data.get("nextPage"):
+            break
+        page["token"] = data["nextPage"]
+    return kept(jobs)
+
+
 def recruitee(company: str, host: str, fx: Fx) -> list[Job]:
     jobs = []
     for item in get_json(f"https://{host}/api/offers/")["offers"]:
@@ -398,7 +440,7 @@ def all_sources(config: dict, fx: Fx) -> dict[str, Callable[[], list[Job]]]:
         sources[slug] = partial(greenhouse, company, slug, fx, view_only=True)
     for company, slug in config["ashby"].items():
         sources[slug] = partial(ashby, company, slug, fx)
-    for kind, fetcher in (("smartrecruiters", smartrecruiters), ("lever", lever)):
+    for kind, fetcher in (("smartrecruiters", smartrecruiters), ("lever", lever), ("workable", workable)):
         for company, slug in config[kind].items():
             sources[slug] = partial(fetcher, company, slug, fx)
     for company, (host, domain) in config["eightfold"].items():
@@ -410,4 +452,5 @@ def all_sources(config: dict, fx: Fx) -> dict[str, Callable[[], list[Job]]]:
     for name, load in (("amazon", amazon), ("netflix", netflix), ("google", google), ("apple", apple), ("meta", meta), ("ibm", ibm)):
         sources[name] = partial(load, fx)
     sources["mcf"] = partial(mycareersfuture, config)
+    sources["hn"] = partial(hacker_news, fx)
     return sources

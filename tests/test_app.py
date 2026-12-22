@@ -85,6 +85,30 @@ def test_lever_and_smartrecruiters(monkeypatch):
     assert sources.smartrecruiters("Grab", "grab", {})[0]["url"] == "https://jobs.smartrecruiters.com/Grab/9"
 
 
+def test_workable_pages_and_locations(monkeypatch):
+    pages = [{"results": [{"shortcode": "A1", "title": "Backend Engineer", "published": "2026-12-20T00:00:00.000Z", "remote": False,
+                           "locations": [{"city": "Singapore", "country": "Singapore"}]}], "nextPage": "next"},
+             {"results": [{"shortcode": "B2", "title": "Software Engineer", "published": "2026-12-21T00:00:00.000Z", "remote": True,
+                           "location": {"country": "Vietnam"}}], "nextPage": None}]
+    bodies = []
+    monkeypatch.setattr(sources, "get_json", lambda url, body=None: (bodies.append(dict(body or {})), pages[len(bodies) - 1])[1])
+    jobs = sources.workable("Acme", "acme", {})
+    assert [(job["id"], job["region"], job["url"]) for job in jobs] == [
+        ("acme:A1", "singapore", "https://apply.workable.com/acme/j/A1/"), ("acme:B2", "global", "https://apply.workable.com/acme/j/B2/")]
+    assert bodies[1]["token"] == "next"
+
+
+def test_hacker_news_posts():
+    post = {"id": 42, "created_at": "2026-12-01T16:00:00.000Z",
+            "text": "Acme (YC W21) | Senior Backend Engineer | Singapore or REMOTE (APAC) | Full-time | SGD 10k-14k/month<p>We build payments infra."}
+    job = sources.parse_hn(post, {"SGD": 1.0})
+    assert job and (job["company"], job["title"], job["region"], job["url"]) == ("Acme", "Senior Backend Engineer", "singapore", "https://news.ycombinator.com/item?id=42")
+    remote = sources.parse_hn(post | {"text": "Beta | Software Engineer | REMOTE | Full-time"}, {})
+    assert remote and remote["region"] == "global"
+    assert sources.parse_hn(post | {"text": "Gamma | Account Executive | Singapore"}, {}) is None
+    assert sources.parse_hn(post | {"text": "Just a reply without a header"}, {}) is None
+
+
 @pytest.fixture
 def workday_calls(tmp_path, monkeypatch):
     monkeypatch.setattr(sources, "WORKDAY_CACHE", tmp_path / "workday_cache.json")

@@ -42,7 +42,7 @@ def start_fetch() -> bool:
 
 def tracked_companies() -> dict[str, str]:
     config = load_config()
-    named = {**config["greenhouse"], **config["ashby"], **config["smartrecruiters"], **config["lever"], **config["view_only"], **{name: name.lower() for name in [*config["recruitee"], *config["eightfold"], *config["workday"]]}}
+    named = {**config["greenhouse"], **config["ashby"], **config["smartrecruiters"], **config["lever"], **config["workable"], **config["view_only"], **{name: name.lower() for name in [*config["recruitee"], *config["eightfold"], *config["workday"]]}}
     return named | {name: name.lower() for name in ("Amazon", "Netflix", "Google", "Apple", "Meta")} | {"IBM (HashiCorp)": "ibm"}
 
 
@@ -55,7 +55,7 @@ def list_jobs() -> dict[str, Any]:
         runs = [dict(row) for row in connection.execute("SELECT * FROM runs ORDER BY source")]
         mails = list_mails(connection)
     return {"jobs": jobs, "runs": runs, "fetching": fetching.locked(), "tracked": tracked_companies(), "pay_target": pay_target(),
-            "mails": mails, "gmail": mail.connected()}
+            "mails": mails, "gmail": mail.connected(), "manual_sites": load_config().get("manual_sites", [])}
 
 
 def list_mails(connection: sqlite3.Connection) -> list[dict[str, Any]]:

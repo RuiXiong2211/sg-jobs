@@ -46,7 +46,7 @@ aside .on, aside .on > summary { background:var(--tint); border-color:var(--acce
 .notice { padding:9px 13px; border-radius:8px; margin-bottom:12px; } .description { white-space:pre-wrap; margin-top:12px; border-top:1px solid var(--line); padding-top:12px; max-width:80ch; overflow-wrap:anywhere; }
 .tip { background:var(--tint); color:var(--ink); } .on { background:var(--tint); border-color:var(--accent); } #filterToggle { display:none; }
 .scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; background:var(--panel); } th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
-td button { padding:2px 9px; } dialog { border:1px solid var(--line); border-radius:12px; background:var(--panel); color:inherit; width:min(460px,92vw); padding:20px; } dialog::backdrop { background:#0008; }
+td button { padding:2px 9px; } td a { white-space:nowrap; } dialog { border:1px solid var(--line); border-radius:12px; background:var(--panel); color:inherit; width:min(460px,92vw); padding:20px; } dialog::backdrop { background:#0008; }
 dialog form { display:grid; gap:12px; } dialog label { display:grid; gap:4px; } .row { display:flex; gap:8px; justify-content:flex-end; }
 @media (max-width:800px) { main { padding:14px; } header { padding:12px 14px; } .job-top { flex-direction:column; gap:6px; } .side { text-align:left; }
   aside > *, aside #search, aside select { width:100%; max-width:none; } .menu { position:static; box-shadow:none; margin-top:6px; } details.drop > summary { min-height:44px; display:flex; align-items:center; }
@@ -80,7 +80,7 @@ dialog form { display:grid; gap:12px; } dialog label { display:grid; gap:4px; } 
     <details class="drop" id="regionDrop"><summary id="regionSummary">Location</summary><fieldset class="menu" id="region"><legend>Location</legend></fieldset></details>
     <details class="drop" id="roleDrop"><summary id="roleSummary">Role</summary><fieldset class="menu" id="role"><legend>Role</legend></fieldset></details>
     <details class="drop" id="levelDrop"><summary id="levelSummary">Level</summary><fieldset class="menu" id="level"><legend>Level</legend></fieldset></details>
-    <select id="source" aria-label="Source"><option value="all">All sources</option><option value="direct">Target companies' own sites</option><option value="mcf">MyCareersFuture</option></select>
+    <select id="source" aria-label="Source"><option value="all">All sources</option><option value="direct">Target companies' own sites</option><option value="mcf">MyCareersFuture</option><option value="hn">Hacker News: Who is hiring</option></select>
     <label class="check"><input type="checkbox" id="noAgency">Hide agencies</label>
     <span class="grow"></span>
     <button id="reset">Reset filters</button>
@@ -109,7 +109,7 @@ const LABELS = {
 };
 const DEFAULTS = { search: "", pay: null, payBasis: "max", unlisted: true, company: "", source: "all", region: ["singapore", "global"],
   role: ["software", "ai", "fde", "architect"], level: ["mid", "senior"], noAgency: false, sort: "newest" };
-const TABS = { jobs: "Jobs", mine: "My applications", companies: "Companies", govtech: "GovTech (view only)" };
+const TABS = { jobs: "Jobs", mine: "My applications", companies: "Companies", sites: "Other job sites", govtech: "GovTech (view only)" };
 const PAGE = 100;
 const $ = id => document.getElementById(id);
 let data = { jobs: [], runs: [], tracked: {}, fetching: false, mails: [], gmail: false }, tab = "jobs", shown = PAGE, filters = loadFilters();
@@ -150,8 +150,8 @@ function payMatches(job) {
 }
 function matches(job) {
   if (filters.company && job.company !== filters.company) return false;
-  if (filters.source === "mcf" && job.source !== "mcf") return false;
-  if (filters.source === "direct" && ["mcf", "manual"].includes(job.source)) return false;
+  if (["mcf", "hn"].includes(filters.source) && job.source !== filters.source) return false;
+  if (filters.source === "direct" && ["mcf", "manual", "hn"].includes(job.source)) return false;
   if (filters.noAgency && job.agency) return false;
   if (!["region", "role", "level"].every(name => filters[name].includes(job[name]))) return false;
   const words = filters.search.toLowerCase().split(/\s+/).filter(Boolean), text = `${job.title} ${job.company}`.toLowerCase();
@@ -316,6 +316,14 @@ const VIEWS = {
     return [el("h2", { textContent: `Companies tracked directly (${direct.length})` }), el("p", { className: "soft", textContent: "Choose a company to see its jobs. “Match” uses your current filters; “All tech” ignores them." }),
       table(["Company", "Match", "All tech", "Status"], direct.map(name => [...row(name), state(name)])),
       el("h2", { textContent: `Other employers on MyCareersFuture (${others.length})`, style: "margin-top:28px" }), table(["Company", "Match", "All tech"], others.map(row))];
+  },
+  sites() {
+    const open = site => /^https?:\/\//.test(site.url)
+      ? el("a", { href: site.url, target: "_blank", rel: "noopener noreferrer", textContent: "Open site" }) : el("span", { className: "soft", textContent: "No link" });
+    const sites = data.manual_sites || [];
+    return [el("h2", { textContent: `Sites to check yourself (${sites.length})` }),
+      el("p", { className: "soft", textContent: "The app can't read these automatically. Found a job there? Add it with “Add a job link” to track it here. The list is in manual_sites in config.json." }),
+      table(["Site", "What it covers", "Why it isn't automatic", "Link"], sites.map(site => [el("strong", { textContent: site.name }), site.covers || "", site.why || "", open(site)]))];
   },
   govtech() {
     const jobs = data.jobs.filter(job => job.view_only && !job.closed).sort(SORTS.newest[1]);
