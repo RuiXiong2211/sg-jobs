@@ -224,7 +224,7 @@ const VIEWS = {
       const jobs = data.jobs.filter(job => !job.view_only && job.status === status).sort(SORTS.newest[1]);
       if (jobs.length) nodes.push(el("h2", { textContent: `${LABELS.status[status]} (${jobs.length})`, style: "margin-top:18px" }), ...jobs.map(jobCard));
     }
-    return [el("p", { className: "notice", textContent: "To apply, open Claude Code in the job-hunt folder and say “prepare my shortlist”. Claude shows you every answer first and submits only the applications you confirm." }),
+    return [el("p", { className: "notice", textContent: "To apply, open Claude Code in the sg-jobs folder and say “prepare my shortlist”. Claude shows you every answer first and submits only the applications you confirm." }),
       ...(nodes.length ? nodes : [el("p", { textContent: "Nothing here yet. Shortlist jobs from the Jobs tab." })])];
   },
   companies() {

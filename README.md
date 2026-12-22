@@ -1,4 +1,4 @@
-# Job hunt
+# SG jobs
 
 A local page of tech jobs in Singapore and remote, refreshed at 9am and 9pm.
 
