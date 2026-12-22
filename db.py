@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   region TEXT, role TEXT, level TEXT, posted TEXT, description TEXT, salary_min INTEGER, salary_max INTEGER, agency INTEGER DEFAULT 0,
   team TEXT DEFAULT '', view_only INTEGER DEFAULT 0,
   salary_from_mcf INTEGER DEFAULT 0, duplicate INTEGER DEFAULT 0, closed INTEGER DEFAULT 0,
-  status TEXT NOT NULL DEFAULT 'new', notes TEXT NOT NULL DEFAULT '', first_seen TEXT NOT NULL, last_seen TEXT NOT NULL
+  status TEXT NOT NULL DEFAULT 'new', notes TEXT NOT NULL DEFAULT '', first_seen TEXT NOT NULL, last_seen TEXT NOT NULL, status_at TEXT
 );
 CREATE TABLE IF NOT EXISTS runs (source TEXT PRIMARY KEY, at TEXT NOT NULL, count INTEGER, error TEXT);
 CREATE TABLE IF NOT EXISTS mails (
@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS mails (
   kind TEXT NOT NULL, job_id TEXT, candidates TEXT NOT NULL DEFAULT '[]', state TEXT NOT NULL DEFAULT 'open'
 );
 """
+ADDED_COLUMNS = {"status_at": "TEXT"}  # columns added after the first release, for older databases
 MAIL_FIELDS = ("id", "thread_id", "received", "sender", "subject", "snippet", "kind", "job_id", "candidates", "state")
 
 
@@ -38,6 +39,10 @@ def connect(path: Path | None = None) -> Iterator[sqlite3.Connection]:
     connection.row_factory = sqlite3.Row
     try:
         connection.executescript(SCHEMA)
+        columns = {row[1] for row in connection.execute("PRAGMA table_info(jobs)")}
+        for column, kind in ADDED_COLUMNS.items():
+            if column not in columns:
+                connection.execute(f"ALTER TABLE jobs ADD COLUMN {column} {kind}")
         with connection:
             yield connection
     finally:

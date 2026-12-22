@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import urllib.error
 from pathlib import Path
 
@@ -167,3 +168,31 @@ def test_schedule_runs_twice_a_day(monkeypatch):
     assert "-At 9:00" in command and "-At 21:00" in command
     assert """-Argument '"C:/Users/O''Neil/job hunt/fetch.py"'""" in command.replace("\\", "/")
     assert [slot["Hour"] for slot in schedule.mac_plist(Path("/python"))["StartCalendarInterval"]] == [9, 21]
+
+
+def test_status_time_is_kept_and_undo_restores_it(call):
+    save("acme", [job(1)])
+    status_at = lambda: call("/api/jobs")[1]["jobs"][0]["status_at"]
+    assert status_at() is None
+    call("/api/job", {"id": "acme:1", "status": "applied"})
+    applied = status_at()
+    assert applied
+    call("/api/job", {"id": "acme:1", "notes": "Sent"})
+    call("/api/job", {"id": "acme:1", "status": "applied"})
+    assert status_at() == applied
+    call("/api/job", {"id": "acme:1", "status": "rejected"})
+    call("/api/job", {"id": "acme:1", "status": "applied", "status_at": applied})
+    assert status_at() == applied
+    assert call("/api/job", {"id": "acme:1", "status": "new", "status_at": 5})[0] == 400
+
+
+def test_old_database_gets_new_columns(tmp_path):
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as old:
+        old.execute("CREATE TABLE jobs (id TEXT PRIMARY KEY, source TEXT NOT NULL, company TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL, location TEXT, region TEXT, "
+                    "role TEXT, level TEXT, posted TEXT, description TEXT, salary_min INTEGER, salary_max INTEGER, agency INTEGER DEFAULT 0, team TEXT DEFAULT '', "
+                    "view_only INTEGER DEFAULT 0, salary_from_mcf INTEGER DEFAULT 0, duplicate INTEGER DEFAULT 0, closed INTEGER DEFAULT 0, "
+                    "status TEXT NOT NULL DEFAULT 'new', notes TEXT NOT NULL DEFAULT '', first_seen TEXT NOT NULL, last_seen TEXT NOT NULL)")
+    old.close()
+    with db.connect(path) as connection:
+        assert "status_at" in {row[1] for row in connection.execute("PRAGMA table_info(jobs)")}

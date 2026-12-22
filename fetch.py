@@ -9,6 +9,7 @@ from settings import load_config
 from sources import all_sources, exchange_rates
 
 LOCK_PORT = 8798
+PROGRESS = {"done": 0, "total": 0}  # read by the server while a fetch it started is running
 
 
 def fetch_all(only: list[str] | None = None) -> bool:
@@ -27,6 +28,7 @@ def run_sources(only: list[str] | None) -> None:
     config = load_config()
     started = time.monotonic()
     sources = {name: load for name, load in all_sources(config, exchange_rates()).items() if not only or name in only}
+    PROGRESS.update(done=0, total=len(sources) + 1)  # +1 for linking duplicates and checking Gmail
     one_at_a_time = {company.lower() for company in config["workday"]}  # Workday sites share rate limits
     with ThreadPoolExecutor(8) as pool, ThreadPoolExecutor(1) as queue:
         pending = {(queue if name in one_at_a_time else pool).submit(load): name for name, load in sources.items()}
@@ -43,11 +45,13 @@ def run_sources(only: list[str] | None) -> None:
                 except Exception as error:  # noqa: BLE001
                     message = f"{type(error).__name__}: {error}"[:300]
                     db.save_run(connection, name, None, message)
+            PROGRESS["done"] += 1
             print(f"{time.monotonic() - started:5.1f}s {name}: {message}", flush=True)
     with db.connect() as connection:
         db.link_duplicates(connection)
     if (mail_result := mail.check_and_record()) is not None:
         print(f"{time.monotonic() - started:5.1f}s gmail: {mail_result}", flush=True)
+    PROGRESS["done"] = PROGRESS["total"]
 
 
 if __name__ == "__main__":

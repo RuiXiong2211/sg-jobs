@@ -1,4 +1,4 @@
-# SG jobs
+# SG tech jobs
 Local job tracker at http://127.0.0.1:8799. Open it with `start.command` (Mac) or `start.bat` (Windows). `schedule.py` sets up the 9am and 9pm fetch.
 Companies, searches and blocks are in `config.json`. Data is in `data/jobs.db`.
 Checks: `uv run pytest -q`, `uv run ruff check .`, `uv run mypy .`.

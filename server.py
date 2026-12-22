@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import db
 import mail
 from classify import level_of, role_of, title_key
-from fetch import fetch_all
+from fetch import PROGRESS, fetch_all
 from settings import ROOT, load_config, pay_target
 
 PORT = 8799
@@ -50,11 +50,11 @@ def list_jobs() -> dict[str, Any]:
     with db.connect() as connection:
         rows = connection.execute(
             "SELECT id, source, company, title, url, location, region, role, level, posted, salary_min, salary_max, agency, team, view_only, "
-            "salary_from_mcf, closed, status, notes, first_seen FROM jobs WHERE duplicate=0 AND (closed=0 OR status NOT IN ('new', 'hidden'))")
+            "salary_from_mcf, closed, status, notes, first_seen, status_at FROM jobs WHERE duplicate=0 AND (closed=0 OR status NOT IN ('new', 'hidden'))")
         jobs = [dict(row) for row in rows]
         runs = [dict(row) for row in connection.execute("SELECT * FROM runs ORDER BY source")]
         mails = list_mails(connection)
-    return {"jobs": jobs, "runs": runs, "fetching": fetching.locked(), "tracked": tracked_companies(), "pay_target": pay_target(),
+    return {"jobs": jobs, "runs": runs, "fetching": fetching.locked(), "progress": dict(PROGRESS) if fetching.locked() else None, "tracked": tracked_companies(), "pay_target": pay_target(),
             "mails": mails, "gmail": mail.connected(), "manual_sites": load_config().get("manual_sites", [])}
 
 
@@ -85,7 +85,8 @@ def update_mail(body: dict[str, Any]) -> dict[str, Any]:
         status = mail.suggested_status(row["kind"], job["status"])
         received = datetime.fromisoformat(row["received"]).astimezone(SINGAPORE).date().isoformat()
         notes = f"{job['notes']}\n{received} Mail: {mail.NOTE[row['kind']]}: {row['subject']}".strip()[-5000:]
-        connection.execute("UPDATE jobs SET status=coalesce(?, status), notes=? WHERE id=?", (status, notes, job_id))
+        connection.execute("UPDATE jobs SET status_at=CASE WHEN ?1 IS NOT NULL AND ?1 != status THEN ?4 ELSE status_at END, status=coalesce(?1, status), notes=?2 "
+                           "WHERE id=?3", (status, notes, job_id, db.now()))
         connection.execute("UPDATE mails SET state='done', job_id=? WHERE id=?", (job_id, row["id"]))
     return {"ok": True, "status": status}
 
@@ -104,10 +105,16 @@ def update_job(body: dict[str, Any]) -> dict[str, bool]:
         raise BadRequest("Unknown status")
     if notes is not None and (not isinstance(notes, str) or len(notes) > 5000):
         raise BadRequest("Notes must be text under 5,000 characters")
+    stamp = db.now()
+    if "status_at" in body:  # Undo puts back the time the earlier status was set
+        stamp = body["status_at"]
+        if stamp is not None and (not isinstance(stamp, str) or len(stamp) > 40):
+            raise BadRequest("Unknown time")
     with db.connect() as connection:
         changed = connection.execute(
-            "UPDATE jobs SET status=coalesce(?, status), notes=coalesce(?, notes) WHERE id=? AND view_only=0",
-            (status, notes, str(body.get("id")))).rowcount
+            "UPDATE jobs SET status_at=CASE WHEN ?1 IS NOT NULL AND ?1 != status THEN ?4 ELSE status_at END, "
+            "status=coalesce(?1, status), notes=coalesce(?2, notes) WHERE id=?3 AND view_only=0",
+            (status, notes, str(body.get("id")), stamp)).rowcount
     if not changed:
         raise BadRequest("This job is view-only or doesn't exist")
     return {"ok": True}
@@ -130,15 +137,17 @@ def add_job(body: dict[str, Any]) -> dict[str, Any]:
             raise BadRequest(f"{company} is view-only")
         match = next((row["id"] for row in rows if title_key(row["title"]) == title_key(title)), None)
         if match:
-            connection.execute("UPDATE jobs SET status='shortlisted', duplicate=0 WHERE id=?", (match,))
+            connection.execute("UPDATE jobs SET status_at=CASE WHEN status != 'shortlisted' THEN ? ELSE status_at END, status='shortlisted', duplicate=0 "
+                               "WHERE id=?", (db.now(), match))
             return {"id": match, "matched": True}
         job = {"id": "manual:" + hashlib.sha256(url.encode()).hexdigest()[:16], "source": "manual", "company": company, "title": title, "url": url,
                "location": "Added by you", "region": "singapore", "role": role_of(title) or "other", "level": level_of(title), "posted": None,
                "description": "", "salary_min": None, "salary_max": None, "agency": 0, "team": "", "view_only": 0}
         stamp = datetime.now(UTC).isoformat(timespec="seconds")
         connection.execute(
-            f"INSERT INTO jobs ({', '.join(job)}, status, first_seen, last_seen) VALUES ({', '.join('?' * len(job))}, 'shortlisted', ?, ?) "
-            "ON CONFLICT(id) DO UPDATE SET status='shortlisted'", (*job.values(), stamp, stamp))
+            f"INSERT INTO jobs ({', '.join(job)}, status, status_at, first_seen, last_seen) VALUES ({', '.join('?' * len(job))}, 'shortlisted', ?, ?, ?) "
+            "ON CONFLICT(id) DO UPDATE SET status_at=CASE WHEN status != 'shortlisted' THEN excluded.status_at ELSE status_at END, status='shortlisted'",
+            (*job.values(), stamp, stamp, stamp))
     return {"id": job["id"], "matched": False}
 
 
@@ -215,7 +224,7 @@ def main() -> None:
         webbrowser.open(address)
         return
     httpd = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"Job hunt is running at {address}. Close this window to stop it.", flush=True)
+    print(f"SG tech jobs is running at {address}. Close this window to stop it.", flush=True)
     webbrowser.open(address)
     httpd.serve_forever()
 
