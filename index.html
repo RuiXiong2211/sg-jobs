@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Job hunt</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6b50'/%3E%3Cpath d='M8 12h16v12H8zM13 12V8h6v4' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
 <style>
 :root { color-scheme: light dark; --bg:#f6f7f5; --panel:#fff; --ink:#1b211d; --soft:#5d6862; --line:#dde2de; --accent:#0b6b50; --accent-ink:#fff; --tint:#e4f1ec; --warn:#8a4b00; --warn-bg:#fdf0dc; }
 @media (prefers-color-scheme: dark) { :root { --bg:#121614; --panel:#1a201d; --ink:#e8ede9; --soft:#9aa69f; --line:#2e3732; --accent:#5cc7a2; --accent-ink:#0b1a14; --tint:#1d3329; --warn:#f0bd76; --warn-bg:#35280f; } }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; } [hidden] { display:none !important; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, sans-serif; }
 header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel); }
 h1 { font-size:18px; margin:0; } h2 { font-size:17px; margin:0 0 4px; }
@@ -31,12 +32,15 @@ aside select, aside input[type=search] { width:100%; } .pay { display:flex; gap:
 .job-title { font-weight:600; font-size:16px; color:inherit; overflow-wrap:anywhere; } .meta { display:flex; flex-wrap:wrap; gap:3px 12px; margin-top:3px; }
 .pay-text { font-variant-numeric:tabular-nums; } .side { text-align:right; white-space:nowrap; }
 .actions { display:flex; gap:6px; margin-top:9px; flex-wrap:wrap; } .actions button, .actions select { padding:3px 10px; font-size:14px; }
-.tag { background:var(--tint); border-radius:5px; padding:0 7px; font-size:13px; } .tag.warn, .notice { background:var(--warn-bg); color:var(--warn); }
+.tag { background:var(--tint); border-radius:5px; padding:0 7px; font-size:13px; } .tag:empty { display:none; } .tag.warn, .notice { background:var(--warn-bg); color:var(--warn); }
 .notice { padding:9px 13px; border-radius:8px; margin-bottom:12px; } .description { white-space:pre-wrap; margin-top:12px; border-top:1px solid var(--line); padding-top:12px; max-width:80ch; overflow-wrap:anywhere; }
+.tip { background:var(--tint); color:var(--ink); } .on { background:var(--tint); border-color:var(--accent); } #filterToggle { display:none; }
 .scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; background:var(--panel); } th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
 td button { padding:2px 9px; } dialog { border:1px solid var(--line); border-radius:12px; background:var(--panel); color:inherit; width:min(460px,92vw); padding:20px; } dialog::backdrop { background:#0008; }
 dialog form { display:grid; gap:12px; } dialog label { display:grid; gap:4px; } .row { display:flex; gap:8px; justify-content:flex-end; }
-@media (max-width:800px) { main { grid-template-columns:minmax(0,1fr); padding:14px; } header { padding:12px 14px; } .job-top { flex-direction:column; gap:6px; } .side { text-align:left; } }
+@media (max-width:800px) { main { grid-template-columns:minmax(0,1fr); padding:14px; } header { padding:12px 14px; } .job-top { flex-direction:column; gap:6px; } .side { text-align:left; }
+  #filterToggle { display:block; width:100%; min-height:44px; } main:not(.filtering) aside { display:none; } aside select, aside input[type=search], header button, #view select { min-height:44px; }
+  .actions button, .actions select, td button { min-height:40px; padding:6px 14px; } label.check { min-height:36px; } input[type=range] { height:36px; margin:0; } }
 </style>
 </head>
 <body>
@@ -49,7 +53,8 @@ dialog form { display:grid; gap:12px; } dialog label { display:grid; gap:4px; } 
   <button id="fetch" class="primary">Fetch now</button>
 </header>
 <main id="main">
-  <aside aria-label="Filters">
+  <button id="filterToggle" aria-expanded="false" aria-controls="filters">Filters</button>
+  <aside id="filters" aria-label="Filters">
     <input type="search" id="search" placeholder="Search title or company" aria-label="Search title or company">
     <fieldset>
       <legend>Monthly pay (SGD)</legend>
@@ -92,6 +97,7 @@ const TABS = { jobs: "Jobs", mine: "My applications", companies: "Companies", go
 const PAGE = 100;
 const $ = id => document.getElementById(id);
 let data = { jobs: [], runs: [], tracked: {}, fetching: false }, tab = "jobs", shown = PAGE, filters = loadFilters();
+const openDetails = new Map(), drafts = new Map();
 
 function loadFilters() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem("filters") || "{}") }; } catch { return { ...DEFAULTS }; }
@@ -102,7 +108,12 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 async function api(path, body) {
-  const response = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let response;
+  try {
+    response = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch {
+    throw new Error("Can't reach the app. Start it again, then reload this page.");
+  }
   const result = await response.json();
   if (!response.ok) throw new Error(result.error);
   return result;
@@ -145,36 +156,34 @@ async function setJob(job, change) {
 }
 function alertLine(text) { $("view").prepend(el("div", { className: "notice", textContent: text, role: "alert" })); }
 
-function details(job, card) {
-  return el("button", { textContent: "Details", ariaExpanded: "false", onclick: async event => {
-    const button = event.target, open = card.querySelector(".description");
-    if (open) { open.remove(); button.ariaExpanded = "false"; return; }
-    button.disabled = true;
+function details(job) {
+  return el("button", { id: `details-${job.id}`, textContent: "Details", ariaExpanded: String(openDetails.has(job.id)), onclick: async event => {
+    if (openDetails.delete(job.id)) return render();
+    event.target.disabled = true;
     try {
       const { description } = await api("/api/job?id=" + encodeURIComponent(job.id));
-      card.append(el("div", { className: "description", textContent: description || "No description saved. Open the job link to read it." }));
-      button.ariaExpanded = "true";
-    } catch (error) { alertLine(error.message); }
-    button.disabled = false;
+      openDetails.set(job.id, description || "No description saved. Open the job link to read it.");
+    } catch (error) { event.target.disabled = false; return alertLine(error.message); }
+    render();
   } });
 }
 function jobCard(job) {
   const pay = job.salary_max ? `${money(job.salary_min)} – ${money(job.salary_max)} a month` : "Pay not listed";
   const card = el("article", { className: "job" });
-  const actions = el("div", { className: "actions" }, details(job, card));
+  const actions = el("div", { className: "actions" }, details(job));
   if (!job.view_only && tab === "jobs") {
     const chosen = job.status !== "new";
-    actions.prepend(el("button", { className: chosen ? "" : "primary", textContent: chosen ? LABELS.status[job.status] : "Shortlist", disabled: chosen && job.status !== "shortlisted",
+    actions.prepend(el("button", { id: `pick-${job.id}`, ariaPressed: String(chosen), className: chosen ? "on" : "primary", textContent: chosen ? LABELS.status[job.status] : "Shortlist", disabled: chosen && job.status !== "shortlisted",
       title: job.status === "shortlisted" ? "Click to remove from shortlist" : "", onclick: () => setJob(job, { status: chosen ? "new" : "shortlisted" }) }));
     if (!chosen) actions.append(el("button", { textContent: "Hide", onclick: () => setJob(job, { status: "hidden" }) }));
   }
   if (!job.salary_max && !job.view_only) actions.append(el("a", { className: "soft", style: "align-self:center;margin-left:4px", target: "_blank", rel: "noopener noreferrer",
     href: `https://www.levels.fyi/companies/${job.company.toLowerCase().replace(/ \(.*/, "").replace(/[^a-z0-9]+/g, "-")}/salaries`, textContent: "Check pay on levels.fyi" }));
   if (tab === "mine") {
-    const select = el("select", { ariaLabel: `Status of ${job.title}`, onchange: event => setJob(job, { status: event.target.value }) });
+    const select = el("select", { id: `status-${job.id}`, ariaLabel: `Status of ${job.title}`, onchange: event => setJob(job, { status: event.target.value }) });
     for (const [value, label] of Object.entries(LABELS.status)) select.append(el("option", { value, textContent: label, selected: value === job.status }));
     actions.prepend(select);
-    actions.append(el("button", { textContent: job.notes ? "Edit note" : "Add note", onclick: () => editNote(job, card) }));
+    actions.append(el("button", { id: `edit-${job.id}`, textContent: job.notes ? "Edit note" : "Add note", onclick: () => editNote(job) }));
   }
   card.append(el("div", { className: "job-top" },
     el("div", { className: "job-main" }, jobLink(job),
@@ -184,13 +193,26 @@ function jobCard(job) {
       job.notes && el("div", { className: "soft", textContent: "Note: " + job.notes })),
     el("div", { className: "side" }, el("div", { className: "pay-text" + (job.salary_max ? "" : " soft"), textContent: pay, title: job.salary_from_mcf ? "Pay from the matching MyCareersFuture listing" : "" }),
       el("div", { className: "soft", textContent: job.posted ? `${ago(job.posted)}, ${day(job.posted)}` : "Release date unknown" }))), actions);
+  if (tab === "mine" && drafts.has(job.id)) card.append(...noteEditor(job));
+  if (openDetails.has(job.id)) card.append(el("div", { className: "description", textContent: openDetails.get(job.id) }));
   return card;
 }
-function editNote(job, card) {
-  if (card.querySelector("textarea")) return;
-  const box = el("textarea", { value: job.notes, rows: 3, maxLength: 5000, ariaLabel: "Note", style: "width:100%;margin-top:10px" });
-  card.append(box, el("button", { textContent: "Save note", onclick: () => setJob(job, { notes: box.value.trim() }) }));
-  box.focus();
+function editNote(job) {
+  if (!drafts.has(job.id)) { drafts.set(job.id, job.notes); render(); }
+  document.getElementById(`note-${job.id}`).focus();
+}
+function noteEditor(job) {
+  const box = el("textarea", { id: `note-${job.id}`, value: drafts.get(job.id), rows: 3, maxLength: 5000, ariaLabel: `Note for ${job.title}`, style: "width:100%;margin-top:10px",
+    oninput: event => drafts.set(job.id, event.target.value) });
+  const save = async () => {
+    const notes = drafts.get(job.id).trim();
+    try { await api("/api/job", { id: job.id, notes }); } catch (error) { return alertLine(error.message); }
+    drafts.delete(job.id);
+    job.notes = notes;
+    render();
+  };
+  return [box, el("div", { className: "actions" }, el("button", { className: "primary", textContent: "Save note", onclick: save }),
+    el("button", { textContent: "Cancel", onclick: () => { drafts.delete(job.id); render(); } }))];
 }
 function pagedList(jobs) {
   const nodes = jobs.slice(0, shown).map(jobCard);
@@ -211,7 +233,7 @@ function countBy(jobs, key) {
 const VIEWS = {
   jobs() {
     const jobs = openJobs().filter(matches).sort(SORTS[filters.sort][1]);
-    const sort = el("select", { ariaLabel: "Sort", onchange: event => { filters.sort = event.target.value; changed(); } });
+    const sort = el("select", { id: "sort", ariaLabel: "Sort", onchange: event => { filters.sort = event.target.value; changed(); } });
     for (const [value, [label]] of Object.entries(SORTS)) sort.append(el("option", { value, textContent: label, selected: value === filters.sort }));
     const listed = jobs.filter(job => job.salary_max).length;
     return [el("div", { className: "bar" }, el("h2", { textContent: `${jobs.length.toLocaleString()} jobs` }),
@@ -224,7 +246,7 @@ const VIEWS = {
       const jobs = data.jobs.filter(job => !job.view_only && job.status === status).sort(SORTS.newest[1]);
       if (jobs.length) nodes.push(el("h2", { textContent: `${LABELS.status[status]} (${jobs.length})`, style: "margin-top:18px" }), ...jobs.map(jobCard));
     }
-    return [el("p", { className: "notice", textContent: "To apply, open Claude Code in the sg-jobs folder and say “prepare my shortlist”. Claude shows you every answer first and submits only the applications you confirm." }),
+    return [el("p", { className: "notice tip", textContent: "To apply, open Claude Code in the sg-jobs folder and say “prepare my shortlist”. Claude shows you every answer first and submits only the applications you confirm." }),
       ...(nodes.length ? nodes : [el("p", { textContent: "Nothing here yet. Shortlist jobs from the Jobs tab." })])];
   },
   companies() {
@@ -250,16 +272,25 @@ const VIEWS = {
 };
 
 function render() {
+  const focused = document.activeElement, focusId = focused?.id, caret = focused?.selectionStart;
   $("tabs").replaceChildren(...Object.entries(TABS).map(([key, label]) => {
     const count = key === "mine" ? data.jobs.filter(job => ["shortlisted", "ready"].includes(job.status)).length : 0;
-    return el("button", { textContent: label + (count ? ` (${count})` : ""), ariaCurrent: String(key === tab), onclick: () => { tab = key; shown = PAGE; render(); scrollTo(0, 0); } });
+    return el("button", { id: `tab-${key}`, textContent: label + (count ? ` (${count})` : ""), ariaCurrent: String(key === tab), onclick: () => { tab = key; shown = PAGE; render(); scrollTo(0, 0); } });
   }));
-  $("main").className = tab === "jobs" || tab === "companies" ? "" : "wide";
+  $("main").classList.toggle("wide", tab !== "jobs" && tab !== "companies");
+  $("filterToggle").hidden = $("main").classList.contains("wide");
   $("view").replaceChildren(...failures(), ...VIEWS[tab]());
+  restoreFocus(focusId, caret);
   const last = data.runs.map(run => run.at).sort().at(-1);
   $("fetch").disabled = data.fetching;
   $("fetch").textContent = data.fetching ? "Fetching…" : "Fetch now";
   $("fetched").textContent = last ? "Updated " + new Date(last).toLocaleString("en-SG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "Not fetched yet";
+}
+function restoreFocus(id, caret) {
+  const target = id && document.getElementById(id);
+  if (!target || target === document.activeElement) return;
+  target.focus({ preventScroll: true });
+  if (target.tagName === "TEXTAREA") target.setSelectionRange(caret, caret);
 }
 function failures() {
   const failed = data.runs.filter(run => run.error);
@@ -301,7 +332,12 @@ $("search").oninput = event => { filters.search = event.target.value; changed();
 for (const id of ["payBasis", "company", "source"]) $(id).onchange = event => { filters[id] = event.target.value; changed(); };
 for (const id of ["unlisted", "noAgency"]) $(id).onchange = event => { filters[id] = event.target.checked; changed(); };
 $("reset").onclick = () => { filters = { ...DEFAULTS }; syncFilters(); changed(); };
-$("fetch").onclick = async () => { try { await api("/api/fetch", {}); data.fetching = true; render(); setTimeout(load, 5000); } catch (error) { alertLine(error.message); } };
+$("fetch").onclick = async () => {
+  data.fetching = true;
+  render();
+  try { await api("/api/fetch", {}); setTimeout(load, 5000); } catch (error) { data.fetching = false; render(); alertLine(error.message); }
+};
+$("filterToggle").onclick = event => { event.target.ariaExpanded = String($("main").classList.toggle("filtering")); };
 $("add").onclick = () => { $("addError").textContent = ""; $("addDialog").showModal(); };
 $("addCancel").onclick = () => $("addDialog").close();
 $("addForm").onsubmit = async event => {
