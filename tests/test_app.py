@@ -1,3 +1,5 @@
+import json
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -83,13 +85,52 @@ def test_lever_and_smartrecruiters(monkeypatch):
     assert sources.smartrecruiters("Grab", "grab", {})[0]["url"] == "https://jobs.smartrecruiters.com/Grab/9"
 
 
-def test_workday_reads_exact_dates(monkeypatch):
+@pytest.fixture
+def workday_calls(tmp_path, monkeypatch):
+    monkeypatch.setattr(sources, "WORKDAY_CACHE", tmp_path / "workday_cache.json")
+    monkeypatch.setattr(sources, "WORKDAY_GAP", 0)
+    monkeypatch.setattr(sources, "workday_paused", {})
     listing = {"total": 2, "jobPostings": [{"title": "Forward Deployed Engineer", "externalPath": "/job/1"}, {"title": "Account Executive", "externalPath": "/job/2"}]}
     detail = {"jobPostingInfo": {"id": "x1", "title": "Forward Deployed Engineer", "location": "2 Locations", "additionalLocations": ["Singapore"],
                                  "externalUrl": "https://example.com/1", "startDate": "2026-11-12", "jobDescription": "<p>Build</p>"}}
-    monkeypatch.setattr(sources, "get_json", lambda url, body=None: listing if body else detail)
+    calls = []
+
+    def fake(url, body=None, limit=-1, retry_rate_limit=True):
+        calls.append(url)
+        return json.dumps(listing if body else detail).encode()
+
+    monkeypatch.setattr(sources, "request", fake)
+    return calls
+
+
+def test_workday_reads_exact_dates(workday_calls):
     jobs = sources.workday("Salesforce", "salesforce.wd12", "Site", {"SGD": 1.0})
     assert [(item["id"], item["posted"], item["region"]) for item in jobs] == [("salesforce:x1", "2026-11-12T00:00:00+00:00", "singapore")]
+
+
+def test_workday_fetches_each_job_once(workday_calls):
+    first = sources.workday("Salesforce", "salesforce.wd12", "Site", {"SGD": 1.0})
+    assert len(workday_calls) == 2
+    assert sources.workday("Salesforce", "salesforce.wd12", "Site", {"SGD": 1.0}) == first
+    assert len(workday_calls) == 3  # only the listing again, not the job details
+
+
+def test_workday_rate_limit_pauses_only_that_site(workday_calls, monkeypatch):
+    allowed = sources.request
+
+    def refuse_visa(url, body=None, limit=-1, retry_rate_limit=True):
+        assert retry_rate_limit is False
+        if "visa" in url:
+            workday_calls.append(url)
+            raise urllib.error.HTTPError(url, 429, "Too Many Requests", None, None)  # type: ignore[arg-type]
+        return allowed(url, body)
+
+    monkeypatch.setattr(sources, "request", refuse_visa)
+    for _ in range(2):
+        with pytest.raises(sources.WorkdayBusy):
+            sources.workday("Visa", "visa.wd5", "Visa", {})
+    assert len(workday_calls) == 1  # the second Visa fetch didn't ask Workday again
+    assert sources.workday("Salesforce", "salesforce.wd12", "Site", {"SGD": 1.0})  # other sites still load
 
 
 def test_schedule_runs_twice_a_day(monkeypatch):

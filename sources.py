@@ -2,6 +2,7 @@ import gzip
 import html
 import json
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -17,12 +18,18 @@ from classify import company_name, is_blocked, level_of, monthly_sgd, region_of,
 Job = dict[str, Any]
 Fx = dict[str, float]
 META_CACHE = Path(__file__).parent / "data" / "meta_cache.json"
+WORKDAY_CACHE = Path(__file__).parent / "data" / "workday_cache.json"
+WORKDAY_GAP = 1.0
+WORKDAY_PAUSE = 30 * 60
+workday_lock, workday_cache_lock = threading.Lock(), threading.Lock()
+workday_last = 0.0
+workday_paused: dict[str, float] = {}
 MAX_PAGES = 15
 AGENCY = re.compile(r"recruit|search|randstad|michael page|personnel|manpower|staffing|talent|"
                     r"robert walters|\bhays|jobster|jobline|scientec|persol|allegis|adecco", re.IGNORECASE)
 
 
-def request(url: str, body: dict | None = None, limit: int = -1) -> bytes:
+def request(url: str, body: dict | None = None, limit: int = -1, retry_rate_limit: bool = True) -> bytes:
     headers = {"User-Agent": "Mozilla/5.0", "Content-Type": "application/json"}
     if limit < 0:
         headers["Accept-Encoding"] = "gzip"
@@ -33,8 +40,11 @@ def request(url: str, body: dict | None = None, limit: int = -1) -> bytes:
                 raw = response.read(limit)
                 return gzip.decompress(raw) if response.headers.get("Content-Encoding") == "gzip" else raw
         except urllib.error.HTTPError as error:
-            if wait is None or error.code not in (429, 500, 502, 503, 504):
+            if wait is None or error.code not in (429, 500, 502, 503, 504) or (error.code == 429 and not retry_rate_limit):
                 raise
+            if error.code == 429:  # Too many requests: wait as long as asked, and longer than for a server error
+                asked = error.headers.get("Retry-After", "")
+                wait = min(60, int(asked)) if asked.isdigit() else wait * 5
             time.sleep(wait)
     raise AssertionError("unreachable")
 
@@ -155,20 +165,56 @@ def eightfold(company: str, host: str, domain: str) -> list[Job]:
     return kept(jobs)
 
 
+class WorkdayBusy(Exception):
+    pass
+
+
+def workday_get(host: str, url: str, body: dict | None = None) -> Any:
+    """Workday rate-limits each company's site, so requests go one at a time with a gap, and a refusal pauses that site without retrying."""
+    global workday_last
+    with workday_lock:
+        if time.monotonic() < workday_paused.get(host, 0.0):
+            raise WorkdayBusy("Workday asked us to slow down. Skipped until the next fetch")
+        time.sleep(max(0.0, workday_last + WORKDAY_GAP - time.monotonic()))
+        try:
+            return json.loads(request(url, body, retry_rate_limit=False))
+        except urllib.error.HTTPError as error:
+            if error.code == 429:
+                workday_paused[host] = time.monotonic() + WORKDAY_PAUSE
+                raise WorkdayBusy("Workday asked us to slow down. Skipped until the next fetch") from error
+            raise
+        finally:
+            workday_last = time.monotonic()
+
+
 def workday(company: str, host: str, site: str, fx: Fx) -> list[Job]:
     base = f"https://{host}.myworkdayjobs.com/wday/cxs/{host.split('.')[0]}/{site}"
     paths: dict[str, None] = {}
     offset, total = 0, 1
     while offset < min(total, 20 * MAX_PAGES):
-        data = get_json(f"{base}/jobs", {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": "Singapore"})
+        data = workday_get(host, f"{base}/jobs", {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": "Singapore"})
         total = data["total"] or total
         paths |= {item["externalPath"]: None for item in data["jobPostings"] if role_of(item.get("title") or "") and "externalPath" in item}
         offset += 20
         if not data["jobPostings"]:
             break
+    with workday_cache_lock:
+        everything = json.loads(WORKDAY_CACHE.read_text(encoding="utf-8")) if WORKDAY_CACHE.exists() else {}
+    cache: dict[str, dict] = everything.get(host, {})
+    try:
+        for path in paths:
+            if path not in cache:
+                item = workday_get(host, f"{base}{path}")["jobPostingInfo"]
+                cache[path] = {key: item.get(key) for key in ("id", "title", "externalUrl", "location", "additionalLocations", "startDate", "jobDescription")}
+    finally:
+        with workday_cache_lock:
+            everything = json.loads(WORKDAY_CACHE.read_text(encoding="utf-8")) if WORKDAY_CACHE.exists() else {}
+            everything[host] = {path: item for path, item in cache.items() if path in paths}
+            WORKDAY_CACHE.parent.mkdir(exist_ok=True)
+            WORKDAY_CACHE.write_text(json.dumps(everything), encoding="utf-8")
     jobs = []
     for path in paths:
-        item = get_json(f"{base}{path}")["jobPostingInfo"]
+        item = cache[path]
         description = plain(item.get("jobDescription"))
         places = "; ".join([item["location"], *(item.get("additionalLocations") or [])])
         jobs.append(make_job(company.lower(), item["id"], company, item["title"], item["externalUrl"], places, item["startDate"],

@@ -200,6 +200,8 @@ function jobCard(job) {
     for (const [value, label] of Object.entries(LABELS.status)) select.append(el("option", { value, textContent: label, selected: value === job.status }));
     actions.prepend(select);
     actions.append(el("button", { id: `edit-${job.id}`, textContent: job.notes ? "Edit note" : "Add note", onclick: () => editNote(job) }));
+    if (["shortlisted", "ready"].includes(job.status)) actions.append(el("button", { id: `remove-${job.id}`, textContent: "Remove from shortlist",
+      title: "Moves it back to the Jobs tab. Its note is kept.", onclick: () => setJob(job, { status: "new" }) }));
   }
   card.append(el("div", { className: "job-top" },
     el("div", { className: "job-main" }, jobLink(job),

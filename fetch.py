@@ -27,8 +27,9 @@ def run_sources(only: list[str] | None) -> None:
     config = load_config()
     started = time.monotonic()
     sources = {name: load for name, load in all_sources(config, exchange_rates()).items() if not only or name in only}
-    with ThreadPoolExecutor(8) as pool:
-        pending = {pool.submit(load): name for name, load in sources.items()}
+    one_at_a_time = {company.lower() for company in config["workday"]}  # Workday sites share rate limits
+    with ThreadPoolExecutor(8) as pool, ThreadPoolExecutor(1) as queue:
+        pending = {(queue if name in one_at_a_time else pool).submit(load): name for name, load in sources.items()}
         for done in as_completed(pending):
             name = pending[done]
             with db.connect() as connection:
