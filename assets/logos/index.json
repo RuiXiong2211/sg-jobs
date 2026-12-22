@@ -1,0 +1,166 @@
+{
+ "ClickHouse": {
+  "checked": 1797940701.416329,
+  "domain": "clickhouse.com",
+  "file": "7e099f39b84ea795.png"
+ },
+ "GitLab": {
+  "checked": 1797940701.416329,
+  "domain": "about.gitlab.com",
+  "file": "9d96d9d5b1addd7e.png"
+ },
+ "Coinbase": {
+  "checked": 1797940701.416329,
+  "domain": "coinbase.com",
+  "file": "f80f21938e5248ec.png"
+ },
+ "ByteDance": {
+  "checked": 1797940701.416329,
+  "domain": "bytedance.com",
+  "file": "5388bc10736a0eff.png"
+ },
+ "TikTok": {
+  "checked": 1797940701.416329,
+  "domain": null
+ },
+ "Meta": {
+  "checked": 1797940701.416329,
+  "domain": "facebook.com",
+  "file": "ea3bd73e2b506e00.png"
+ },
+ "Airwallex": {
+  "checked": 1797940701.416329,
+  "domain": "airwallex.com",
+  "file": "fb5ce3e081fa6f6c.png"
+ },
+ "OKX": {
+  "checked": 1797940701.416329,
+  "domain": "okx.com",
+  "file": "e341649cb35956a8.png"
+ },
+ "Databricks": {
+  "checked": 1797940701.416329,
+  "domain": "databricks.com",
+  "file": "2dc010636b9dce91.png"
+ },
+ "Apple": {
+  "checked": 1797940701.416329,
+  "domain": "apple.com",
+  "file": "3a7bd3e2360a3d29.png"
+ },
+ "Google": {
+  "checked": 1797940701.416329,
+  "domain": "google.com",
+  "file": "bbdefa2950f49882.png"
+ },
+ "Twilio": {
+  "checked": 1797940701.416329,
+  "domain": "twilio.com",
+  "file": "89d01c9ba73cb5c4.png"
+ },
+ "Temporal": {
+  "checked": 1797940701.416329,
+  "domain": null
+ },
+ "Supabase": {
+  "checked": 1797940701.416329,
+  "domain": "supabase.com",
+  "file": "4d7594e57f7d03f3.png"
+ },
+ "Nebius": {
+  "checked": 1797940701.416329,
+  "domain": "nebius.ai",
+  "file": "59719e65a648bd46.png"
+ },
+ "Grafana Labs": {
+  "checked": 1797940701.416329,
+  "domain": null
+ },
+ "Binance": {
+  "checked": 1797940701.416329,
+  "domain": "binance.com",
+  "file": "59bba357145ca539.png"
+ },
+ "OpenAI": {
+  "checked": 1797940701.416329,
+  "domain": "openai.com",
+  "file": "7d3194f79e645c42.png"
+ },
+ "Cohere": {
+  "checked": 1797940701.416329,
+  "domain": "cohere.ai",
+  "file": "72e8088a05b38ae3.png"
+ },
+ "Grab": {
+  "checked": 1797940701.416329,
+  "domain": "grab.com",
+  "file": "234afbd5f044f363.png"
+ },
+ "Motional": {
+  "checked": 1797940701.416329,
+  "domain": "motional.com",
+  "file": "9f8230c43ce398d6.png"
+ },
+ "Stripe": {
+  "checked": 1797940701.416329,
+  "domain": "stripe.com",
+  "file": "2bed2032ed3d8300.png"
+ },
+ "ElevenLabs": {
+  "checked": 1797940701.416329,
+  "domain": "elevenlabs.io"
+ },
+ "Snowflake": {
+  "checked": 1797940701.416329,
+  "domain": "snowflake.com",
+  "file": "de5a1adf4fedcce1.png"
+ },
+ "Anthropic": {
+  "checked": 1797940701.416329,
+  "domain": "anthropic.com",
+  "file": "c70eca6b0f88f44d.png"
+ },
+ "Kong": {
+  "checked": 1797940701.416329,
+  "domain": "konghq.com",
+  "file": "28877ae869af57c7.png"
+ },
+ "Randstad": {
+  "checked": 1797940701.416329,
+  "domain": "randstad.com",
+  "file": "af886bf2598756cb.png"
+ },
+ "Amazon": {
+  "checked": 1797940701.416329,
+  "domain": "amazon.com",
+  "file": "cbc62794911ff31b.png"
+ },
+ "Recruit Express": {
+  "checked": 1797940701.416329,
+  "domain": null
+ },
+ "PayPal": {
+  "checked": 1797940701.416329,
+  "domain": "paypal.com",
+  "file": "afe4d16f403a383f.png"
+ },
+ "Activate Interactive": {
+  "checked": 1797940701.416329,
+  "domain": "activate.sg",
+  "file": "f26a64b8e6b12cea.png"
+ },
+ "Jobster": {
+  "checked": 1797940701.416329,
+  "domain": null
+ },
+ "AlphaSense": {
+  "checked": 1797940701.416329,
+  "domain": "alpha-sense.com",
+  "file": "68323c1446f37e1a.png"
+ },
+ "Zscaler": {
+  "checked": 1797940701.416329,
+  "domain": "zscaler.com",
+  "file": "b1b40dcb8dfab37f.png"
+ }
+}

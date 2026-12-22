@@ -1,4 +1,4 @@
-"""Company logos. Finds each company's website through Levels.fyi, then saves the site's icon in data/logos.
+"""Company logos. Finds each company's website through Levels.fyi, then saves the site's icon in assets/logos, which is committed.
 
 The page loads logos from this app, never from other sites. Run `uv run logos.py [count]` to fetch more at once.
 """
@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 import db
 from sources import LEVELS_GAP, levels_call
 
-LOGOS = Path(__file__).parent / "data" / "logos"
+LOGOS = Path(__file__).parent / "assets" / "logos"
 INDEX = LOGOS / "index.json"
 RETRY_DAYS = 30
 TYPES = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/x-icon": "ico", "image/vnd.microsoft.icon": "ico"}  # no SVG: it can carry scripts
@@ -87,7 +87,7 @@ def update(limit: int = 15) -> str:
             (LOGOS / entry["file"]).write_bytes(data)
             added += 1
         index[name] = entry
-        INDEX.write_text(json.dumps(index, indent=1), encoding="utf-8")
+        INDEX.write_text(json.dumps(index, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return f"{added} logos added, {len(todo) - added} companies without one"
 
 
