@@ -291,7 +291,8 @@ const VIEWS = {
     const sort = el("select", { id: "sort", ariaLabel: "Sort", onchange: event => { filters.sort = event.target.value; changed(); } });
     for (const [value, [label]] of Object.entries(SORTS)) sort.append(el("option", { value, textContent: label, selected: value === filters.sort }));
     const listed = jobs.filter(job => job.salary_max).length;
-    return [el("div", { className: "bar" }, el("h2", { textContent: `${jobs.length.toLocaleString()} jobs${filters.company ? ` at ${filters.company}` : ""}` }),
+    const back = history.state?.from === "companies" && filters.company ? el("button", { id: "backToCompanies", textContent: "← Back to companies", onclick: () => history.back() }) : null;
+    return [el("div", { className: "bar" }, back, el("h2", { textContent: `${jobs.length.toLocaleString()} jobs${filters.company ? ` at ${filters.company}` : ""}` }),
       el("span", { className: "soft", textContent: `${listed} list their pay, ${jobs.length - listed} don't` }), el("span", { className: "grow" }), sort),
       ...(jobs.length ? pagedList(jobs) : [el("p", { textContent: "No jobs match these filters. Try lowering the pay or adding more levels." })])];
   },
@@ -308,7 +309,7 @@ const VIEWS = {
     const jobs = openJobs(), matching = new Map(countBy(jobs.filter(job => matches({ ...job, company: filters.company || job.company })), job => job.company));
     const all = new Map(countBy(jobs, job => job.company)), runs = new Map(data.runs.map(run => [run.source, run]));
     const names = [...new Set([...Object.keys(data.tracked), ...all.keys()])].filter(name => name !== "GovTech");
-    const pick = name => el("button", { textContent: name, onclick: () => { filters.company = name; tab = "jobs"; syncFilters(); changed(); } });
+    const pick = name => el("button", { textContent: name, onclick: () => go("jobs", { company: name, from: "companies" }) });
     const row = name => [pick(name), matching.get(name) || 0, all.get(name) || 0];
     const order = (a, b) => (matching.get(b) || 0) - (matching.get(a) || 0) || (all.get(b) || 0) - (all.get(a) || 0) || a.localeCompare(b);
     const direct = names.filter(name => data.tracked[name]).sort(order), others = names.filter(name => !data.tracked[name]).sort(order);
@@ -332,7 +333,7 @@ function render() {
   $("tabs").replaceChildren(...Object.entries(TABS).map(([key, label]) => {
     const count = key === "mine" ? data.jobs.filter(job => ["shortlisted", "ready"].includes(job.status)).length : 0;
     const mails = key === "mine" ? data.mails.length : 0;
-    return el("button", { id: `tab-${key}`, textContent: label + (count ? ` (${count})` : "") + (mails ? ` · ${mails} email${mails > 1 ? "s" : ""}` : ""), ariaCurrent: String(key === tab), onclick: () => { tab = key; shown = PAGE; render(); scrollTo(0, 0); } });
+    return el("button", { id: `tab-${key}`, textContent: label + (count ? ` (${count})` : "") + (mails ? ` · ${mails} email${mails > 1 ? "s" : ""}` : ""), ariaCurrent: String(key === tab), onclick: () => go(key) });
   }));
   $("main").classList.toggle("wide", tab !== "jobs" && tab !== "companies");
   $("filterToggle").hidden = $("main").classList.contains("wide");
@@ -356,6 +357,19 @@ function failures() {
   return [el("div", { className: "notice", textContent: `Couldn't refresh ${failed.length > 6 ? `${failed.length} sources` : failed.map(run => run.source).join(", ")}. Showing the jobs from before.`, title: failed.map(run => `${run.source}: ${run.error}`).join("\n") })];
 }
 function changed() { localStorage.setItem("filters", JSON.stringify(filters)); shown = PAGE; render(); }
+// Tabs and company picks go into the browser history, so Back returns to where you were.
+function go(next, { company, from } = {}) {
+  if (company !== undefined) filters.company = company;
+  tab = next;
+  history.pushState({ tab, company: filters.company, from }, "", "#" + tab);
+  syncFilters(); changed(); scrollTo(0, 0);
+}
+addEventListener("popstate", event => {
+  const state = event.state || {};
+  tab = TABS[state.tab] ? state.tab : "jobs";
+  if ("company" in state) filters.company = state.company;
+  syncFilters(); changed();
+});
 
 const GROUPS = { region: "Location", role: "Role", level: "Level" };
 const every = name => Object.keys(LABELS[name]);
@@ -439,8 +453,10 @@ $("add").onclick = () => { $("addError").textContent = ""; $("addDialog").showMo
 $("addCancel").onclick = () => $("addDialog").close();
 $("addForm").onsubmit = async event => {
   event.preventDefault();
-  try { await api("/api/add", Object.fromEntries(new FormData(event.target))); event.target.reset(); $("addDialog").close(); tab = "mine"; await load(); } catch (error) { $("addError").textContent = error.message; }
+  try { await api("/api/add", Object.fromEntries(new FormData(event.target))); event.target.reset(); $("addDialog").close(); go("mine"); await load(); } catch (error) { $("addError").textContent = error.message; }
 };
+if (TABS[location.hash.slice(1)]) tab = location.hash.slice(1);
+history.replaceState({ tab, company: filters.company }, "", "#" + tab);
 load();
 </script>
 </body>
