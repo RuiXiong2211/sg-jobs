@@ -1,0 +1,7 @@
+data/
+profile.local.json
+applications/
+__pycache__/
+.venv/
+.*_cache/
+.DS_Store

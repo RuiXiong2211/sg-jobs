@@ -1,0 +1,73 @@
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from classify import title_key
+
+DB_PATH = Path(__file__).parent / "data" / "jobs.db"
+STATUSES = ("new", "shortlisted", "ready", "applied", "rejected", "hidden")
+FIELDS = ("id", "source", "company", "title", "url", "location", "region", "role", "level", "posted", "description",
+          "salary_min", "salary_max", "agency", "team", "view_only")
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS jobs (
+  id TEXT PRIMARY KEY, source TEXT NOT NULL, company TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL, location TEXT,
+  region TEXT, role TEXT, level TEXT, posted TEXT, description TEXT, salary_min INTEGER, salary_max INTEGER, agency INTEGER DEFAULT 0,
+  team TEXT DEFAULT '', view_only INTEGER DEFAULT 0,
+  salary_from_mcf INTEGER DEFAULT 0, duplicate INTEGER DEFAULT 0, closed INTEGER DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'new', notes TEXT NOT NULL DEFAULT '', first_seen TEXT NOT NULL, last_seen TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS runs (source TEXT PRIMARY KEY, at TEXT NOT NULL, count INTEGER, error TEXT);
+"""
+
+
+def now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+@contextmanager
+def connect(path: Path | None = None) -> Iterator[sqlite3.Connection]:
+    connection = sqlite3.connect(path or DB_PATH, timeout=30)
+    connection.row_factory = sqlite3.Row
+    try:
+        connection.executescript(SCHEMA)
+        with connection:
+            yield connection
+    finally:
+        connection.close()
+
+
+def save_jobs(db: sqlite3.Connection, source: str, jobs: list[dict[str, Any]]) -> None:
+    stamp = now()
+    updates = ", ".join(f"{field}=excluded.{field}" for field in FIELDS if field != "id")
+    db.executemany(
+        f"INSERT INTO jobs ({', '.join(FIELDS)}, first_seen, last_seen) VALUES ({', '.join('?' * len(FIELDS))}, ?, ?) "
+        f"ON CONFLICT(id) DO UPDATE SET {updates}, salary_from_mcf=0, last_seen=excluded.last_seen",
+        [(*(job[field] for field in FIELDS), stamp, stamp) for job in jobs])
+    db.execute("UPDATE jobs SET closed=1 WHERE source=?", (source,))
+    db.executemany("UPDATE jobs SET closed=0 WHERE id=?", [(job["id"],) for job in jobs])
+
+
+def save_run(db: sqlite3.Connection, source: str, count: int | None, error: str | None) -> None:
+    db.execute("INSERT OR REPLACE INTO runs VALUES (?, ?, ?, ?)", (source, now(), count, error))
+
+
+def open_count(db: sqlite3.Connection, source: str) -> int:
+    return db.execute("SELECT count(*) FROM jobs WHERE source=? AND closed=0", (source,)).fetchone()[0]
+
+
+def link_duplicates(db: sqlite3.Connection) -> None:
+    db.execute("UPDATE jobs SET duplicate=0")
+    direct: dict[tuple[str, str], list[sqlite3.Row]] = {}
+    for row in db.execute("SELECT id, company, title, salary_max FROM jobs WHERE source NOT IN ('mcf', 'manual') AND closed=0"):
+        direct.setdefault((row["company"], title_key(row["title"])), []).append(row)
+    for row in db.execute("SELECT id, company, title, salary_min, salary_max, status FROM jobs WHERE source='mcf' AND closed=0").fetchall():
+        matches = direct.get((row["company"], title_key(row["title"])))
+        if not matches:
+            continue
+        if row["status"] == "new":
+            db.execute("UPDATE jobs SET duplicate=1 WHERE id=?", (row["id"],))
+        db.executemany("UPDATE jobs SET salary_min=?, salary_max=?, salary_from_mcf=1 WHERE id=? AND salary_max IS NULL",
+                       [(row["salary_min"], row["salary_max"], match["id"]) for match in matches])

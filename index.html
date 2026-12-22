@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job hunt</title>
+<style>
+:root { color-scheme: light dark; --bg:#f6f7f5; --panel:#fff; --ink:#1b211d; --soft:#5d6862; --line:#dde2de; --accent:#0b6b50; --accent-ink:#fff; --tint:#e4f1ec; --warn:#8a4b00; --warn-bg:#fdf0dc; }
+@media (prefers-color-scheme: dark) { :root { --bg:#121614; --panel:#1a201d; --ink:#e8ede9; --soft:#9aa69f; --line:#2e3732; --accent:#5cc7a2; --accent-ink:#0b1a14; --tint:#1d3329; --warn:#f0bd76; --warn-bg:#35280f; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, sans-serif; }
+header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel); }
+h1 { font-size:18px; margin:0; } h2 { font-size:17px; margin:0 0 4px; }
+nav { display:flex; gap:4px; flex-wrap:wrap; } .grow { flex:1; }
+button, select, input[type=text], input[type=url], input[type=search], input[type=number], textarea { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:6px 11px; }
+button { cursor:pointer; } button:hover { border-color:var(--accent); } button:disabled { opacity:.55; cursor:default; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.primary, nav [aria-current=true] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+nav button { border-color:transparent; }
+.soft { color:var(--soft); font-size:13px; }
+main { display:grid; grid-template-columns:270px minmax(0,1fr); gap:24px; padding:20px 24px 60px; max-width:1360px; margin:auto; }
+main.wide { grid-template-columns:minmax(0,1fr); } main.wide aside { display:none; }
+aside { display:flex; flex-direction:column; gap:18px; }
+fieldset { border:0; padding:0; margin:0; min-width:0; } legend, .legend { font-weight:600; padding:0; margin-bottom:6px; }
+label.check { display:flex; gap:8px; align-items:center; padding:2px 0; }
+input[type=checkbox], input[type=range] { accent-color:var(--accent); } input[type=range] { width:100%; margin:8px 0; }
+aside select, aside input[type=search] { width:100%; } .pay { display:flex; gap:8px; align-items:center; } .pay input { width:100px; }
+.bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+.job { background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:13px 16px; margin-bottom:8px; }
+.job-top { display:flex; gap:16px; align-items:flex-start; } .job-main { flex:1; min-width:0; }
+.job-title { font-weight:600; font-size:16px; color:inherit; overflow-wrap:anywhere; } .meta { display:flex; flex-wrap:wrap; gap:3px 12px; margin-top:3px; }
+.pay-text { font-variant-numeric:tabular-nums; } .side { text-align:right; white-space:nowrap; }
+.actions { display:flex; gap:6px; margin-top:9px; flex-wrap:wrap; } .actions button, .actions select { padding:3px 10px; font-size:14px; }
+.tag { background:var(--tint); border-radius:5px; padding:0 7px; font-size:13px; } .tag.warn, .notice { background:var(--warn-bg); color:var(--warn); }
+.notice { padding:9px 13px; border-radius:8px; margin-bottom:12px; } .description { white-space:pre-wrap; margin-top:12px; border-top:1px solid var(--line); padding-top:12px; max-width:80ch; overflow-wrap:anywhere; }
+.scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; background:var(--panel); } th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+td button { padding:2px 9px; } dialog { border:1px solid var(--line); border-radius:12px; background:var(--panel); color:inherit; width:min(460px,92vw); padding:20px; } dialog::backdrop { background:#0008; }
+dialog form { display:grid; gap:12px; } dialog label { display:grid; gap:4px; } .row { display:flex; gap:8px; justify-content:flex-end; }
+@media (max-width:800px) { main { grid-template-columns:minmax(0,1fr); padding:14px; } header { padding:12px 14px; } .job-top { flex-direction:column; gap:6px; } .side { text-align:left; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Job hunt</h1>
+  <nav id="tabs" aria-label="Views"></nav>
+  <span class="grow"></span>
+  <span class="soft" id="fetched" role="status"></span>
+  <button id="add">Add a job link</button>
+  <button id="fetch" class="primary">Fetch now</button>
+</header>
+<main id="main">
+  <aside aria-label="Filters">
+    <input type="search" id="search" placeholder="Search title or company" aria-label="Search title or company">
+    <fieldset>
+      <legend>Monthly pay (SGD)</legend>
+      <div class="pay"><input type="number" id="payNumber" min="8000" max="40000" step="100" aria-label="Monthly pay in SGD"><span class="soft" id="payYear"></span></div>
+      <input type="range" id="payRange" min="8000" max="30000" step="500" aria-label="Monthly pay slider">
+      <select id="payBasis" aria-label="How to compare pay"><option value="max">Range reaches this</option><option value="min">Range starts at this</option></select>
+      <label class="check"><input type="checkbox" id="unlisted">Include jobs with no pay listed</label>
+    </fieldset>
+    <div><label class="legend" for="company">Company</label><select id="company"></select></div>
+    <div><label class="legend" for="source">Source</label><select id="source"><option value="all">All sources</option><option value="direct">Target companies' own sites</option><option value="mcf">MyCareersFuture</option></select></div>
+    <fieldset id="region"><legend>Location</legend></fieldset>
+    <fieldset id="role"><legend>Role</legend></fieldset>
+    <fieldset id="level"><legend>Level</legend></fieldset>
+    <label class="check"><input type="checkbox" id="noAgency">Hide recruitment agencies</label>
+    <button id="reset">Reset filters</button>
+  </aside>
+  <section id="view" aria-live="off"></section>
+</main>
+<dialog id="addDialog" aria-labelledby="addTitle">
+  <form id="addForm">
+    <h2 id="addTitle">Add a job link</h2>
+    <span class="soft">Paste a job you found on LinkedIn or anywhere else. It goes straight to your shortlist.</span>
+    <label>Link<input type="url" name="url" required></label>
+    <label>Company<input type="text" name="company" required maxlength="200"></label>
+    <label>Job title<input type="text" name="title" required maxlength="300"></label>
+    <span id="addError" class="tag warn" role="alert"></span>
+    <div class="row"><button type="button" id="addCancel">Cancel</button><button class="primary">Add to shortlist</button></div>
+  </form>
+</dialog>
+<script>
+const LABELS = {
+  region: { singapore: "Singapore", global: "Remote, global or APAC", restricted: "Remote, tied to a country" },
+  role: { software: "Software and backend", ai: "AI and machine learning", fde: "Forward deployed", architect: "Solutions architect", other: "Other tech (data, security, mobile…)" },
+  level: { mid: "Mid", senior: "Senior", lead: "Lead, staff, principal", manager: "Manager", junior: "Intern, graduate, junior" },
+  status: { new: "New", shortlisted: "Shortlisted", ready: "Ready to confirm", applied: "Applied", rejected: "Rejected", hidden: "Hidden" },
+};
+const DEFAULTS = { search: "", pay: null, payBasis: "max", unlisted: true, company: "", source: "all", region: ["singapore", "global"],
+  role: ["software", "ai", "fde", "architect"], level: ["mid", "senior"], noAgency: false, sort: "newest" };
+const TABS = { jobs: "Jobs", mine: "My applications", companies: "Companies", govtech: "GovTech (view only)" };
+const PAGE = 100;
+const $ = id => document.getElementById(id);
+let data = { jobs: [], runs: [], tracked: {}, fetching: false }, tab = "jobs", shown = PAGE, filters = loadFilters();
+
+function loadFilters() {
+  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem("filters") || "{}") }; } catch { return { ...DEFAULTS }; }
+}
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(child => child !== null && child !== undefined && child !== ""));
+  return node;
+}
+async function api(path, body) {
+  const response = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+const money = value => "S$" + value.toLocaleString("en-SG");
+const day = value => new Date(value).toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Singapore" });
+const openJobs = () => data.jobs.filter(job => !job.view_only && !job.closed && job.status !== "hidden" && job.status !== "rejected");
+
+function ago(value) {
+  const key = date => date.toLocaleDateString("en-CA", { timeZone: "Asia/Singapore" });
+  const days = Math.round((Date.parse(key(new Date())) - Date.parse(key(new Date(value)))) / 864e5);
+  return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days < 60 ? `${days} days ago` : `${Math.round(days / 30)} months ago`;
+}
+function payMatches(job) {
+  if (!job.salary_max) return filters.unlisted;
+  if (filters.pay <= 8000) return true;
+  return (filters.payBasis === "max" ? job.salary_max : job.salary_min) >= filters.pay;
+}
+function matches(job) {
+  if (filters.company && job.company !== filters.company) return false;
+  if (filters.source === "mcf" && job.source !== "mcf") return false;
+  if (filters.source === "direct" && ["mcf", "manual"].includes(job.source)) return false;
+  if (filters.noAgency && job.agency) return false;
+  if (!["region", "role", "level"].every(name => filters[name].includes(job[name]))) return false;
+  const words = filters.search.toLowerCase().split(/\s+/).filter(Boolean), text = `${job.title} ${job.company}`.toLowerCase();
+  return words.every(word => text.includes(word)) && payMatches(job);
+}
+const SORTS = {
+  newest: ["Newest release first", (a, b) => (b.posted || "").localeCompare(a.posted || "")],
+  oldest: ["Oldest release first", (a, b) => (a.posted || "9").localeCompare(b.posted || "9")],
+  pay: ["Highest pay first", (a, b) => (b.salary_max || 0) - (a.salary_max || 0)],
+  company: ["Company A to Z", (a, b) => a.company.localeCompare(b.company)],
+};
+
+function jobLink(job) {
+  return /^https?:\/\//.test(job.url) ? el("a", { className: "job-title", href: job.url, target: "_blank", rel: "noopener noreferrer", textContent: job.title }) : el("span", { className: "job-title", textContent: job.title });
+}
+async function setJob(job, change) {
+  try { await api("/api/job", { id: job.id, ...change }); Object.assign(job, change); render(); } catch (error) { alertLine(error.message); }
+}
+function alertLine(text) { $("view").prepend(el("div", { className: "notice", textContent: text, role: "alert" })); }
+
+function details(job, card) {
+  return el("button", { textContent: "Details", ariaExpanded: "false", onclick: async event => {
+    const button = event.target, open = card.querySelector(".description");
+    if (open) { open.remove(); button.ariaExpanded = "false"; return; }
+    button.disabled = true;
+    try {
+      const { description } = await api("/api/job?id=" + encodeURIComponent(job.id));
+      card.append(el("div", { className: "description", textContent: description || "No description saved. Open the job link to read it." }));
+      button.ariaExpanded = "true";
+    } catch (error) { alertLine(error.message); }
+    button.disabled = false;
+  } });
+}
+function jobCard(job) {
+  const pay = job.salary_max ? `${money(job.salary_min)} – ${money(job.salary_max)} a month` : "Pay not listed";
+  const card = el("article", { className: "job" });
+  const actions = el("div", { className: "actions" }, details(job, card));
+  if (!job.view_only && tab === "jobs") {
+    const chosen = job.status !== "new";
+    actions.prepend(el("button", { className: chosen ? "" : "primary", textContent: chosen ? LABELS.status[job.status] : "Shortlist", disabled: chosen && job.status !== "shortlisted",
+      title: job.status === "shortlisted" ? "Click to remove from shortlist" : "", onclick: () => setJob(job, { status: chosen ? "new" : "shortlisted" }) }));
+    if (!chosen) actions.append(el("button", { textContent: "Hide", onclick: () => setJob(job, { status: "hidden" }) }));
+  }
+  if (!job.salary_max && !job.view_only) actions.append(el("a", { className: "soft", style: "align-self:center;margin-left:4px", target: "_blank", rel: "noopener noreferrer",
+    href: `https://www.levels.fyi/companies/${job.company.toLowerCase().replace(/ \(.*/, "").replace(/[^a-z0-9]+/g, "-")}/salaries`, textContent: "Check pay on levels.fyi" }));
+  if (tab === "mine") {
+    const select = el("select", { ariaLabel: `Status of ${job.title}`, onchange: event => setJob(job, { status: event.target.value }) });
+    for (const [value, label] of Object.entries(LABELS.status)) select.append(el("option", { value, textContent: label, selected: value === job.status }));
+    actions.prepend(select);
+    actions.append(el("button", { textContent: job.notes ? "Edit note" : "Add note", onclick: () => editNote(job, card) }));
+  }
+  card.append(el("div", { className: "job-top" },
+    el("div", { className: "job-main" }, jobLink(job),
+      el("div", { className: "meta" }, el("strong", { textContent: job.company }), el("span", { className: "soft", textContent: job.location }),
+        job.view_only && job.team ? el("span", { className: "tag", textContent: job.team }) : null, job.agency ? el("span", { className: "tag", textContent: "Agency" }) : null,
+        job.closed ? el("span", { className: "tag warn", textContent: "No longer listed" }) : null),
+      job.notes && el("div", { className: "soft", textContent: "Note: " + job.notes })),
+    el("div", { className: "side" }, el("div", { className: "pay-text" + (job.salary_max ? "" : " soft"), textContent: pay, title: job.salary_from_mcf ? "Pay from the matching MyCareersFuture listing" : "" }),
+      el("div", { className: "soft", textContent: job.posted ? `${ago(job.posted)}, ${day(job.posted)}` : "Release date unknown" }))), actions);
+  return card;
+}
+function editNote(job, card) {
+  if (card.querySelector("textarea")) return;
+  const box = el("textarea", { value: job.notes, rows: 3, maxLength: 5000, ariaLabel: "Note", style: "width:100%;margin-top:10px" });
+  card.append(box, el("button", { textContent: "Save note", onclick: () => setJob(job, { notes: box.value.trim() }) }));
+  box.focus();
+}
+function pagedList(jobs) {
+  const nodes = jobs.slice(0, shown).map(jobCard);
+  if (jobs.length > shown) nodes.push(el("button", { textContent: `Show ${Math.min(PAGE, jobs.length - shown)} more`, onclick: () => { shown += PAGE; render(); } }));
+  return nodes;
+}
+function table(headings, rows) {
+  const cell = (tag, value, index) => el(tag, { className: index && typeof rows[0]?.[index] === "number" ? "n" : "" }, value instanceof Node ? value : String(value));
+  return el("div", { className: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ...headings.map((h, i) => cell("th", h, i)))),
+    el("tbody", {}, ...rows.map(row => el("tr", {}, ...row.map((value, i) => cell("td", value, i)))))));
+}
+function countBy(jobs, key) {
+  const counts = new Map();
+  for (const job of jobs) counts.set(key(job), (counts.get(key(job)) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1]);
+}
+
+const VIEWS = {
+  jobs() {
+    const jobs = openJobs().filter(matches).sort(SORTS[filters.sort][1]);
+    const sort = el("select", { ariaLabel: "Sort", onchange: event => { filters.sort = event.target.value; changed(); } });
+    for (const [value, [label]] of Object.entries(SORTS)) sort.append(el("option", { value, textContent: label, selected: value === filters.sort }));
+    const listed = jobs.filter(job => job.salary_max).length;
+    return [el("div", { className: "bar" }, el("h2", { textContent: `${jobs.length.toLocaleString()} jobs` }),
+      el("span", { className: "soft", textContent: `${listed} list their pay, ${jobs.length - listed} don't` }), el("span", { className: "grow" }), sort),
+      ...(jobs.length ? pagedList(jobs) : [el("p", { textContent: "No jobs match these filters. Try lowering the pay or adding more levels." })])];
+  },
+  mine() {
+    const nodes = [];
+    for (const status of ["ready", "shortlisted", "applied", "rejected", "hidden"]) {
+      const jobs = data.jobs.filter(job => !job.view_only && job.status === status).sort(SORTS.newest[1]);
+      if (jobs.length) nodes.push(el("h2", { textContent: `${LABELS.status[status]} (${jobs.length})`, style: "margin-top:18px" }), ...jobs.map(jobCard));
+    }
+    return [el("p", { className: "notice", textContent: "To apply, open Claude Code in the job-hunt folder and say “prepare my shortlist”. Claude shows you every answer first and submits only the applications you confirm." }),
+      ...(nodes.length ? nodes : [el("p", { textContent: "Nothing here yet. Shortlist jobs from the Jobs tab." })])];
+  },
+  companies() {
+    const jobs = openJobs(), matching = new Map(countBy(jobs.filter(job => matches({ ...job, company: filters.company || job.company })), job => job.company));
+    const all = new Map(countBy(jobs, job => job.company)), runs = new Map(data.runs.map(run => [run.source, run]));
+    const names = [...new Set([...Object.keys(data.tracked), ...all.keys()])].filter(name => name !== "GovTech");
+    const pick = name => el("button", { textContent: name, onclick: () => { filters.company = name; tab = "jobs"; syncFilters(); changed(); } });
+    const row = name => [pick(name), matching.get(name) || 0, all.get(name) || 0];
+    const order = (a, b) => (matching.get(b) || 0) - (matching.get(a) || 0) || (all.get(b) || 0) - (all.get(a) || 0) || a.localeCompare(b);
+    const direct = names.filter(name => data.tracked[name]).sort(order), others = names.filter(name => !data.tracked[name]).sort(order);
+    const state = name => { const run = runs.get(data.tracked[name]); return !run ? "Not fetched yet" : run.error ? "Last fetch failed" : "Up to date"; };
+    return [el("h2", { textContent: `Companies tracked directly (${direct.length})` }), el("p", { className: "soft", textContent: "Choose a company to see its jobs. “Match” uses your current filters; “All tech” ignores them." }),
+      table(["Company", "Match", "All tech", "Status"], direct.map(name => [...row(name), state(name)])),
+      el("h2", { textContent: `Other employers on MyCareersFuture (${others.length})`, style: "margin-top:28px" }), table(["Company", "Match", "All tech"], others.map(row))];
+  },
+  govtech() {
+    const jobs = data.jobs.filter(job => job.view_only && !job.closed).sort(SORTS.newest[1]);
+    return [el("div", { className: "bar" }, el("h2", { textContent: `GovTech has ${jobs.length} open roles` }), el("span", { className: "tag warn", textContent: "View only" })),
+      el("p", { className: "soft", textContent: "For curiosity only. These can't be shortlisted or applied to." }),
+      table(["Team", "Open roles"], countBy(jobs, job => job.team || "Not stated")),
+      el("h2", { textContent: "All roles", style: "margin:28px 0 10px" }), ...pagedList(jobs)];
+  },
+};
+
+function render() {
+  $("tabs").replaceChildren(...Object.entries(TABS).map(([key, label]) => {
+    const count = key === "mine" ? data.jobs.filter(job => ["shortlisted", "ready"].includes(job.status)).length : 0;
+    return el("button", { textContent: label + (count ? ` (${count})` : ""), ariaCurrent: String(key === tab), onclick: () => { tab = key; shown = PAGE; render(); scrollTo(0, 0); } });
+  }));
+  $("main").className = tab === "jobs" || tab === "companies" ? "" : "wide";
+  $("view").replaceChildren(...failures(), ...VIEWS[tab]());
+  const last = data.runs.map(run => run.at).sort().at(-1);
+  $("fetch").disabled = data.fetching;
+  $("fetch").textContent = data.fetching ? "Fetching…" : "Fetch now";
+  $("fetched").textContent = last ? "Updated " + new Date(last).toLocaleString("en-SG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "Not fetched yet";
+}
+function failures() {
+  const failed = data.runs.filter(run => run.error);
+  if (!failed.length) return [];
+  return [el("div", { className: "notice", textContent: `Couldn't refresh ${failed.length > 6 ? `${failed.length} sources` : failed.map(run => run.source).join(", ")}. Showing the jobs from before.`, title: failed.map(run => `${run.source}: ${run.error}`).join("\n") })];
+}
+function changed() { localStorage.setItem("filters", JSON.stringify(filters)); shown = PAGE; render(); }
+
+function setPay(value) {
+  filters.pay = Math.max(8000, Number(value) || 8000);
+  syncPay(); changed();
+}
+function syncPay() {
+  $("payNumber").value = filters.pay; $("payRange").value = filters.pay;
+  $("payYear").textContent = filters.pay <= 8000 ? "Any pay" : `${money(filters.pay * 12)} a year`;
+}
+function syncFilters() {
+  syncPay();
+  for (const id of ["search", "payBasis", "source"]) $(id).value = filters[id];
+  for (const id of ["unlisted", "noAgency"]) $(id).checked = filters[id];
+  const names = [...new Set(openJobs().map(job => job.company))].sort((a, b) => a.localeCompare(b));
+  if (filters.company && !names.includes(filters.company)) names.push(filters.company);
+  $("company").replaceChildren(el("option", { value: "", textContent: "All companies" }), ...names.map(name => el("option", { value: name, textContent: name })));
+  $("company").value = filters.company;
+  for (const name of ["region", "role", "level"]) {
+    const boxes = Object.entries(LABELS[name]).map(([value, label]) => el("label", { className: "check" }, el("input", { type: "checkbox", checked: filters[name].includes(value),
+      onchange: event => { filters[name] = event.target.checked ? [...filters[name], value] : filters[name].filter(item => item !== value); changed(); } }), label));
+    $(name).replaceChildren($(name).querySelector("legend"), ...boxes);
+  }
+}
+async function load() {
+  try { data = await api("/api/jobs"); DEFAULTS.pay = data.pay_target; filters.pay ??= data.pay_target; syncFilters(); render(); } catch { $("view").replaceChildren(el("p", { className: "notice", textContent: "Can't reach the app. Start it again, then reload this page." })); }
+  if (data.fetching) setTimeout(load, 5000);
+}
+
+$("payRange").oninput = event => setPay(event.target.value);
+$("payNumber").onchange = event => setPay(event.target.value);
+$("search").oninput = event => { filters.search = event.target.value; changed(); };
+for (const id of ["payBasis", "company", "source"]) $(id).onchange = event => { filters[id] = event.target.value; changed(); };
+for (const id of ["unlisted", "noAgency"]) $(id).onchange = event => { filters[id] = event.target.checked; changed(); };
+$("reset").onclick = () => { filters = { ...DEFAULTS }; syncFilters(); changed(); };
+$("fetch").onclick = async () => { try { await api("/api/fetch", {}); data.fetching = true; render(); setTimeout(load, 5000); } catch (error) { alertLine(error.message); } };
+$("add").onclick = () => { $("addError").textContent = ""; $("addDialog").showModal(); };
+$("addCancel").onclick = () => $("addDialog").close();
+$("addForm").onsubmit = async event => {
+  event.preventDefault();
+  try { await api("/api/add", Object.fromEntries(new FormData(event.target))); event.target.reset(); $("addDialog").close(); tab = "mine"; await load(); } catch (error) { $("addError").textContent = error.message; }
+};
+load();
+</script>
+</body>
+</html>

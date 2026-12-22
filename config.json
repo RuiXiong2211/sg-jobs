@@ -1,0 +1,57 @@
+{
+  "greenhouse": {
+    "Databricks": "databricks", "Anthropic": "anthropic", "Stripe": "stripe", "Binance": "binance", "OKX": "okx",
+    "Coinbase": "coinbase", "Thunes": "thunes", "Twilio": "twilio", "AssemblyAI": "assemblyai", "MongoDB": "mongodb",
+    "GitLab": "gitlab", "Elastic": "elastic", "Workato": "workato", "Motional": "motional", "Datadog": "datadog",
+    "Figma": "figma", "Cloudflare": "cloudflare", "Speechify": "speechify",
+    "Coupang": "coupang", "Agoda": "agoda", "Arize AI": "arizeai", "AppLovin": "applovin", "Okta": "okta", "Ripple": "ripple",
+    "Netskope": "netskope", "Zscaler": "zscaler", "Fastly": "fastly", "Pure Storage": "purestorage", "SpaceX": "spacexglobal", "HeyGen": "heygen", "Lightning AI": "lightningai",
+    "Telnyx": "telnyx54", "AlphaSense": "alphasense", "Blockchain.com": "blockchain", "Nebius": "nebius"
+  },
+  "ashby": {
+    "OpenAI": "openai", "ElevenLabs": "elevenlabs", "Airwallex": "airwallex", "Sierra": "sierra", "Cognition": "cognition",
+    "LangChain": "langchain", "ClickHouse": "clickhouse", "Temporal": "temporal", "Supabase": "supabase", "Notion": "notion",
+    "Linear": "linear", "Cohere": "cohere", "Snowflake": "snowflake",
+    "HoYoverse": "hoyoverse", "Arta Finance": "artafinance", "Baseten": "baseten", "Railway": "railway", "Kong": "kong", "Alchemy": "alchemy", "Modal": "modal",
+    "OpenAI Deployment Company": "openai-deployment-company", "Mistral": "mistral.ai", "Exa": "exa", "Fireworks AI": "fireworks", "HUD": "hud",
+    "Rogo": "rogo", "Roboflow": "roboflow", "Allium": "allium", "Simular": "simular", "Cantina": "cantina", "Coder": "coder", "Plaud": "plaud",
+    "Phantom": "phantom", "Mobbin": "mobbin.com"
+  },
+  "smartrecruiters": { "Grab": "grab", "Wise": "wise", "Foodpanda (Delivery Hero)": "deliveryhero", "Carousell": "carousellgroup" },
+  "lever": { "ShopBack": "shopback-2", "Palantir": "palantir", "Sonar": "sonarsource", "Zilliz": "zilliz" },
+  "eightfold": {
+    "NVIDIA": ["jobs.nvidia.com", "nvidia.com"],
+    "PayPal": ["paypal.eightfold.ai", "paypal.com"]
+  },
+  "workday": {
+    "Salesforce": ["salesforce.wd12", "External_Career_Site"], "Red Hat": ["redhat.wd5", "jobs"], "HPE": ["hpe.wd5", "Jobsathpe"],
+    "Mastercard": ["mastercard.wd1", "CorporateCareers"], "Visa": ["visa.wd5", "Visa"], "Adobe": ["adobe.wd5", "external_experienced"],
+    "Cisco": ["cisco.wd5", "Cisco_Careers"], "Broadcom": ["broadcom.wd1", "External_Career"], "Zoom": ["zoom.wd5", "Zoom"], "Snap": ["snapchat.wd1", "snap"], "Cloudera": ["cloudera.wd5", "external_career"],
+    "F5": ["ffive.wd5", "f5jobs"], "Tencent": ["tencent.wd1", "tencent_careers"]
+  },
+  "view_only": { "GovTech": "govtech" },
+  "recruitee": { "OGP": "careers.open.gov.sg" },
+  "collapse_cities": ["Speechify"],
+  "mcf_searches": [
+    "software engineer", "backend engineer", "full stack engineer", "AI engineer", "machine learning engineer",
+    "solutions architect", "solutions engineer", "forward deployed engineer", "platform engineer", "python developer", "java developer"
+  ],
+  "mcf_min_monthly": 8000,
+  "company_aliases": {
+    "google": "Google", "facebook|^meta\\b": "Meta", "amazon": "Amazon", "^apple": "Apple", "netflix": "Netflix",
+    "tiktok": "TikTok", "bytedance|byteplus": "ByteDance", "grabtaxi|^grab": "Grab", "jpmorgan": "JPMorgan",
+    "databricks": "Databricks", "anthropic": "Anthropic", "openai": "OpenAI", "^stripe": "Stripe", "airwallex": "Airwallex",
+    "binance": "Binance", "^ok(x|bl|coin)": "OKX", "coinbase": "Coinbase", "thunes": "Thunes", "twilio": "Twilio",
+    "mongodb": "MongoDB", "workato": "Workato", "motional": "Motional", "datadog": "Datadog", "snowflake": "Snowflake",
+    "cloudflare": "Cloudflare", "open government products": "OGP",
+    "^wise asia": "Wise", "coupang": "Coupang", "^agoda": "Agoda", "delivery hero|foodpanda": "Foodpanda (Delivery Hero)", "^carousell": "Carousell",
+    "^shopback": "ShopBack", "^palantir": "Palantir", "^shopee": "Shopee", "^microsoft": "Microsoft", "^xendit": "Xendit", "^riot games": "Riot Games", "nvidia": "NVIDIA", "^paypal": "PayPal", "^okta": "Okta", "^applovin": "AppLovin",
+    "^(ibm|hashicorp)\\b": "IBM (HashiCorp)", "^salesforce": "Salesforce", "^red hat": "Red Hat", "^hewlett packard enterprise": "HPE",
+    "^mastercard": "Mastercard", "^visa (worldwide|international)": "Visa", "^adobe": "Adobe", "^cisco": "Cisco", "^broadcom": "Broadcom", "^snap (inc|group)": "Snap", "^cloudera": "Cloudera", "^tencent": "Tencent"
+  },
+  "blocked": [
+    "govtech", "government technology agency",
+    "jane street", "jump trading", "tower research", "virtu financial", "hudson river", "optiver", "citadel", "worldquant",
+    "point72", "flow traders", "\\bimc\\b", "\\bdrw\\b", "quantitative? (trad|develop|research)", "high frequency trading"
+  ]
+}

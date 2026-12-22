@@ -1,0 +1,9 @@
+{
+  "resumes": { "general": "path/to/general.pdf", "forward_deployed": "path/to/forward_deployed.pdf" },
+  "monthly_pay_target": null,
+  "blocked_companies": [],
+  "citizenship_or_pr": null,
+  "notice_period": null,
+  "relocation": null,
+  "previous_applications": null
+}

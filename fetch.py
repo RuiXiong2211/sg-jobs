@@ -1,0 +1,51 @@
+import socket
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+import db
+from settings import load_config
+from sources import all_sources, exchange_rates
+
+LOCK_PORT = 8798
+
+
+def fetch_all(only: list[str] | None = None) -> bool:
+    db.DB_PATH.parent.mkdir(exist_ok=True)
+    with socket.socket() as lock:
+        try:
+            lock.bind(("127.0.0.1", LOCK_PORT))
+        except OSError:
+            print("A fetch is already running")
+            return False
+        run_sources(only)
+    return True
+
+
+def run_sources(only: list[str] | None) -> None:
+    config = load_config()
+    started = time.monotonic()
+    sources = {name: load for name, load in all_sources(config, exchange_rates()).items() if not only or name in only}
+    with ThreadPoolExecutor(8) as pool:
+        pending = {pool.submit(load): name for name, load in sources.items()}
+        for done in as_completed(pending):
+            name = pending[done]
+            with db.connect() as connection:
+                try:
+                    jobs = done.result()
+                    if not jobs and db.open_count(connection, name) > 2:
+                        raise ValueError("returned no matching jobs, kept the previous list")
+                    db.save_jobs(connection, name, jobs)
+                    db.save_run(connection, name, len(jobs), None)
+                    message = f"{len(jobs)} jobs"
+                except Exception as error:  # noqa: BLE001
+                    message = f"{type(error).__name__}: {error}"[:300]
+                    db.save_run(connection, name, None, message)
+            print(f"{time.monotonic() - started:5.1f}s {name}: {message}", flush=True)
+    with db.connect() as connection:
+        db.link_duplicates(connection)
+
+
+if __name__ == "__main__":
+    print(f"--- {db.now()}")
+    fetch_all(sys.argv[1:] or None)
