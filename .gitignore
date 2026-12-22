@@ -5,3 +5,9 @@ __pycache__/
 .venv/
 .*_cache/
 .DS_Store
+*.pdf
+*.doc
+*.docx
+*.tex
+*.rtf
+*.pages
