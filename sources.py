@@ -157,6 +157,62 @@ def hacker_news(fx: Fx) -> list[Job]:
     return kept([parse_hn(post, fx) for post in thread.get("children") or []])
 
 
+LEVELS_MCP = "https://mcp.levels.fyi/"
+LEVELS_GAP = 3.5  # seconds between calls: Levels.fyi's free tier allows 20 calls a minute
+
+
+def levels_call(tool: str, arguments: dict) -> Any:
+    """Calls a tool on Levels.fyi's public MCP server (JSON-RPC over HTTP) and returns the tool's JSON result."""
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": arguments}}).encode()
+    headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "User-Agent": "sg-tech-jobs"}
+    for wait in (60, None):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(LEVELS_MCP, data=body, headers=headers), timeout=60) as response:
+                text = response.read().decode()
+            break
+        except urllib.error.HTTPError as error:
+            if error.code != 429 or wait is None:
+                raise
+            time.sleep(wait)  # over the rate limit: wait for the next minute
+    found = re.search(r"^data: (.+)$", text, re.MULTILINE)
+    reply = json.loads(found.group(1) if found else text)
+    if "error" in reply:
+        raise ValueError(f"Levels.fyi: {reply['error'].get('message')}")
+    result = reply["result"]
+    content = result["content"][0]["text"]
+    if result.get("isError"):
+        raise ValueError(f"Levels.fyi: {content[:200]}")
+    return json.loads(content)
+
+
+def parse_levels(item: dict, config: dict, fx: Fx) -> Job | None:
+    if is_blocked(f"{item['company']} {item['title']}", config["blocked"]):
+        return None
+    pay = item.get("baseSalaryRange") or {}
+    salary = monthly_sgd(pay.get("min") or pay["max"], pay["max"], pay.get("currency") or "USD", fx, True) if pay.get("max") else None
+    location = "; ".join(item.get("locations") or []) or "Singapore"
+    return make_job("levels", item["jobId"], company_name(item["company"], config["company_aliases"]), item["title"], item["url"], location,
+                    item.get("postedAt"), remote=item.get("workArrangement") == "remote", salary=salary, agency=bool(AGENCY.search(item["company"])))
+
+
+def levels_fyi(config: dict, fx: Fx) -> list[Job]:
+    """Singapore jobs from Levels.fyi's job search. Each page lists up to 2 jobs per company, newest first."""
+    found: list[Job | None] = []
+    for term in config["levels_searches"]:
+        offset = None
+        for _ in range(config["levels_pages"]):
+            arguments: dict[str, Any] = {"query": term, "locationSlug": "singapore", "employmentTypes": ["full_time"], "sortBy": "date_published", "limit": 25}
+            if offset:
+                arguments["offset"] = offset
+            data = levels_call("search-jobs", arguments)
+            found += [parse_levels(item, config, fx) for item in data["jobs"]]
+            time.sleep(LEVELS_GAP)
+            offset = data.get("nextOffset")
+            if not offset:
+                break
+    return kept(found)
+
+
 def workable(company: str, slug: str, _: Fx) -> list[Job]:
     jobs: list[Job | None] = []
     page: dict[str, Any] = {"query": "", "location": []}
@@ -453,4 +509,6 @@ def all_sources(config: dict, fx: Fx) -> dict[str, Callable[[], list[Job]]]:
         sources[name] = partial(load, fx)
     sources["mcf"] = partial(mycareersfuture, config)
     sources["hn"] = partial(hacker_news, fx)
+    if config.get("levels_searches"):
+        sources["levels"] = partial(levels_fyi, config, fx)
     return sources

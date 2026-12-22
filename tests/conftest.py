@@ -6,12 +6,15 @@ import urllib.request
 import pytest
 
 import db
+import logos
 import server
 
 
 @pytest.fixture(autouse=True)
 def database(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "jobs.db")
+    monkeypatch.setattr(logos, "LOGOS", tmp_path / "logos")
+    monkeypatch.setattr(logos, "INDEX", tmp_path / "logos" / "index.json")
 
 
 @pytest.fixture

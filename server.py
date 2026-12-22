@@ -10,6 +10,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import db
+import logos
 import mail
 from classify import level_of, role_of, title_key
 from fetch import PROGRESS, fetch_all
@@ -55,7 +56,7 @@ def list_jobs() -> dict[str, Any]:
         runs = [dict(row) for row in connection.execute("SELECT * FROM runs ORDER BY source")]
         mails = list_mails(connection)
     return {"jobs": jobs, "runs": runs, "fetching": fetching.locked(), "progress": dict(PROGRESS) if fetching.locked() else None, "tracked": tracked_companies(), "pay_target": pay_target(),
-            "mails": mails, "gmail": mail.connected(), "manual_sites": load_config().get("manual_sites", [])}
+            "mails": mails, "gmail": mail.connected(), "logos": logos.available(), "manual_sites": load_config().get("manual_sites", [])}
 
 
 def list_mails(connection: sqlite3.Connection) -> list[dict[str, Any]]:
@@ -152,11 +153,11 @@ def add_job(body: dict[str, Any]) -> dict[str, Any]:
 
 
 class Handler(BaseHTTPRequestHandler):
-    def reply(self, status: int, body: bytes, content_type: str = "application/json") -> None:
+    def reply(self, status: int, body: bytes, content_type: str = "application/json", cache: bool = False) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "max-age=86400" if cache else "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
                                                     "img-src 'self' data:; frame-ancestors 'none'")
@@ -184,6 +185,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply_json(list_jobs())
             elif url.path == "/api/job":
                 self.reply_json(job_description(parse_qs(url.query).get("id", [""])[0]))
+            elif url.path == "/logo":
+                path = logos.logo_file(parse_qs(url.query).get("company", [""])[0])
+                if not path:
+                    raise BadRequest("No logo")
+                kind = {"jpg": "jpeg", "ico": "x-icon"}.get(path.suffix[1:], path.suffix[1:])
+                self.reply(200, path.read_bytes(), f"image/{kind}", cache=True)
             else:
                 self.reply_json({"error": "Not found"}, 404)
         except BadRequest as error:

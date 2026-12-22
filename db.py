@@ -76,7 +76,7 @@ def open_count(db: sqlite3.Connection, source: str) -> int:
 def link_duplicates(db: sqlite3.Connection) -> None:
     db.execute("UPDATE jobs SET duplicate=0")
     direct: dict[tuple[str, str], list[sqlite3.Row]] = {}
-    for row in db.execute("SELECT id, company, title, salary_max FROM jobs WHERE source NOT IN ('mcf', 'manual') AND closed=0"):
+    for row in db.execute("SELECT id, company, title, salary_max FROM jobs WHERE source NOT IN ('mcf', 'manual', 'levels') AND closed=0"):
         direct.setdefault((row["company"], title_key(row["title"])), []).append(row)
     for row in db.execute("SELECT id, company, title, salary_min, salary_max, status FROM jobs WHERE source='mcf' AND closed=0").fetchall():
         matches = direct.get((row["company"], title_key(row["title"])))
@@ -86,3 +86,8 @@ def link_duplicates(db: sqlite3.Connection) -> None:
             db.execute("UPDATE jobs SET duplicate=1 WHERE id=?", (row["id"],))
         db.executemany("UPDATE jobs SET salary_min=?, salary_max=?, salary_from_mcf=1 WHERE id=? AND salary_max IS NULL",
                        [(row["salary_min"], row["salary_max"], match["id"]) for match in matches])
+    # Levels.fyi lists jobs from other boards, so its copy of a job the app already has is a duplicate.
+    known = set(direct) | {(row["company"], title_key(row["title"])) for row in db.execute("SELECT company, title FROM jobs WHERE source='mcf' AND closed=0")}
+    db.executemany("UPDATE jobs SET duplicate=1 WHERE id=? AND status='new'",
+                   [(row["id"],) for row in db.execute("SELECT id, company, title FROM jobs WHERE source='levels' AND closed=0").fetchall()
+                    if (row["company"], title_key(row["title"])) in known])

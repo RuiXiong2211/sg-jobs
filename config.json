@@ -62,6 +62,8 @@
     "solutions architect", "solutions engineer", "forward deployed engineer", "platform engineer", "python developer", "java developer"
   ],
   "mcf_min_monthly": 8000,
+  "levels_searches": ["software engineer", "backend engineer", "machine learning engineer", "AI engineer", "forward deployed engineer", "solutions architect"],
+  "levels_pages": 4,
   "company_aliases": {
     "google": "Google", "facebook|^meta\\b": "Meta", "amazon": "Amazon", "^apple": "Apple", "netflix": "Netflix",
     "tiktok": "TikTok", "bytedance|byteplus": "ByteDance", "grabtaxi|^grab": "Grab", "jpmorgan": "JPMorgan",

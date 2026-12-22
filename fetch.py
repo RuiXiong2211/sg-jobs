@@ -4,6 +4,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import db
+import logos
 import mail
 from settings import load_config
 from sources import all_sources, exchange_rates
@@ -51,6 +52,11 @@ def run_sources(only: list[str] | None) -> None:
         db.link_duplicates(connection)
     if (mail_result := mail.check_and_record()) is not None:
         print(f"{time.monotonic() - started:5.1f}s gmail: {mail_result}", flush=True)
+    if config.get("levels_searches"):  # logos come from Levels.fyi too, a few per fetch to stay inside its rate limit
+        try:
+            print(f"{time.monotonic() - started:5.1f}s logos: {logos.update()}", flush=True)
+        except Exception as error:  # noqa: BLE001
+            print(f"logos: {type(error).__name__}: {error}", flush=True)
     PROGRESS["done"] = PROGRESS["total"]
 
 

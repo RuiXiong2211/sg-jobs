@@ -196,3 +196,29 @@ def test_old_database_gets_new_columns(tmp_path):
     old.close()
     with db.connect(path) as connection:
         assert "status_at" in {row[1] for row in connection.execute("PRAGMA table_info(jobs)")}
+
+
+def test_levels_jobs_convert_pay_and_skip_duplicates(call):
+    item = {"jobId": "abc", "title": "Backend Engineer", "company": "Acme", "locations": ["Singapore, Singapore"], "workArrangement": None,
+            "postedAt": "2026-12-01T00:00:00.000Z", "baseSalaryRange": {"min": 96000, "max": 144000, "currency": "USD"}, "url": "https://www.levels.fyi/jobs?jobId=abc"}
+    parsed = sources.parse_levels(item, {"blocked": [], "company_aliases": {}}, {"USD": 0.8, "SGD": 1.0})
+    assert (parsed["id"], parsed["salary_min"], parsed["salary_max"], parsed["region"]) == ("levels:abc", 10000, 15000, "singapore")
+    save("levels", [parsed, job(2, "levels", title="Platform Engineer")])
+    save("acme", [job(1, title="Backend Engineer")])
+    listed = {item["id"] for item in call("/api/jobs")[1]["jobs"]}
+    assert "levels:abc" not in listed and "levels:2" in listed
+
+
+def test_logos_are_served_only_when_saved(call, monkeypatch):
+    import logos
+    assert call("/logo?company=Acme")[0] == 400
+    logos.LOGOS.mkdir()
+    (logos.LOGOS / "a.png").write_bytes(b"\x89PNG" + b"0" * 400)
+    logos.INDEX.write_text('{"Acme": {"checked": 1, "domain": "acme.com", "file": "a.png"}, "Beta": {"checked": 1, "domain": null}}')
+    assert logos.available() == ["Acme"] and logos.logo_file("Beta") is None
+    assert call("/api/jobs")[1]["logos"] == ["Acme"]
+    monkeypatch.setattr(logos, "website", lambda name: "gamma.com")
+    monkeypatch.setattr(logos, "icon", lambda domain: (b"x" * 500, "png"))
+    save("acme", [job(1, company="Gamma")])
+    assert logos.update() == "1 logos added, 0 companies without one"
+    assert "Gamma" in logos.available()
