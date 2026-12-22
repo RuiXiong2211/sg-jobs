@@ -2,6 +2,17 @@
 
 A local page of tech jobs in Singapore and remote, refreshed at 9am and 9pm.
 
+![Searching for forward deployed roles, sorted by pay](docs/demo.gif)
+
+▶️ [Watch the 50-second demo with narration](docs/demo.mp4) (open it, then choose *View raw* to play or download it).
+
+## What it does
+
+- **Reads jobs from the source.** It reads companies' own hiring systems (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Workday and others), MyCareersFuture, and Hacker News' monthly "Who is hiring?" thread, then keeps the tech roles in Singapore, remote, or open to APAC.
+- **Filters and sorting.** Search, pay, location, role and level filters, with the active ones shown as chips at the top. Sort by newest or highest pay.
+- **Tracks your applications.** Shortlist jobs, keep notes, and track them under **My applications**. With Gmail connected, emails about your applications are suggested as status updates.
+- **Lists the sites it can't read.** The **Other job sites** tab links to sites whose rules don't allow automated reading, such as LinkedIn and Careers@Gov, so you can check them yourself. Add any job you find there with **Add a job link**.
+
 ## Set up on a new computer
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then clone this repo.
