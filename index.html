@@ -226,6 +226,11 @@ const DEFAULTS = { search: "", pay: null, payBasis: "max", unlisted: true, compa
 const TABS = { jobs: "Jobs", mine: "My applications", companies: "Companies", sites: "Other job sites" };
 const TABS_SHORT = { jobs: "Jobs", mine: "Applications", companies: "Companies", sites: "Sites" };  // phones
 const SOURCE_NAMES = { mcf: "MyCareersFuture", hn: "Hacker News", levels: "Levels.fyi" };
+const VIA = {  // job boards, as opposed to the company's own site; shown as a tag on each job
+  mcf: "Found on MyCareersFuture. The pay range is the one the employer posted there.",
+  hn: "Found in Hacker News' monthly “Who is hiring?” thread.",
+  levels: "Found on Levels.fyi. Its pay range is Levels.fyi's figure, converted from USD.",
+};
 const PAGE = 100;
 const $ = id => document.getElementById(id);
 let data = { jobs: [], runs: [], tracked: {}, fetching: false, progress: null, mails: [], gmail: false }, tab = "jobs", shown = PAGE, filters = loadFilters();
@@ -434,7 +439,7 @@ function jobCard(job) {
       el("div", { className: "meta" }, el("span", { className: "company", textContent: job.company }), job.location ? el("span", { className: "dot" }) : null,
         job.location ? el("span", { textContent: job.location }) : null,
         job.view_only && job.team ? el("span", { className: "tag", textContent: job.team }) : null,
-        job.source === "levels" ? el("span", { className: "tag", textContent: "via Levels.fyi", title: "Found on Levels.fyi. Its pay range is Levels.fyi's figure, converted from USD." }) : null, job.agency ? el("span", { className: "tag", textContent: "Agency" }) : null,
+        VIA[job.source] ? el("span", { className: "tag", textContent: `via ${SOURCE_NAMES[job.source]}`, title: VIA[job.source] }) : null, job.agency ? el("span", { className: "tag", textContent: "Agency" }) : null,
         job.closed ? el("span", { className: "tag warn", textContent: "No longer listed" }) : null),
       job.notes.trim() ? el("div", { className: "note", textContent: job.notes.trim() }) : null),
     el("div", { className: "side" }, ...payBlock(job), el("div", { className: "soft date", textContent: dateLine(job) })), actions);
