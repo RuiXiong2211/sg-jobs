@@ -63,6 +63,7 @@
   "mcf_min_monthly": 8000,
   "levels_searches": ["software engineer", "backend engineer", "machine learning engineer", "AI engineer", "forward deployed engineer", "solutions architect"],
   "levels_pages": 4,
+  "max_age_days": 182,
   "logo_domains": {"NCS": "ncs.co", "Sonar": "sonarsource.com", "HUD": "hud.so", "R Systems (Singapore)": "rsystems.com", "Neutron": null, "Sagetech": null, "Express": null, "Greenlane": null, "CORTEX": null},
   "company_aliases": {
     "google": "Google", "facebook|^meta\\b": "Meta", "amazon": "Amazon", "^apple": "Apple", "netflix": "Netflix",

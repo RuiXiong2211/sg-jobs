@@ -48,10 +48,13 @@ def tracked_companies() -> dict[str, str]:
 
 
 def list_jobs() -> dict[str, Any]:
+    # Jobs posted more than max_age_days ago drop out, unless you shortlisted, applied to or otherwise tracked them.
+    cutoff = (datetime.now(UTC) - timedelta(days=load_config().get("max_age_days", 182))).isoformat()
     with db.connect() as connection:
         rows = connection.execute(
             "SELECT id, source, company, title, url, location, region, role, level, posted, salary_min, salary_max, agency, team, view_only, "
-            "salary_from_mcf, closed, status, notes, first_seen, status_at FROM jobs WHERE duplicate=0 AND (closed=0 OR status NOT IN ('new', 'hidden'))")
+            "salary_from_mcf, closed, status, notes, first_seen, status_at FROM jobs WHERE duplicate=0 AND (closed=0 OR status NOT IN ('new', 'hidden')) "
+            "AND (status NOT IN ('new', 'hidden') OR COALESCE(posted, first_seen) >= ?)", (cutoff,))
         jobs = [dict(row) for row in rows]
         runs = [dict(row) for row in connection.execute("SELECT * FROM runs ORDER BY source")]
         mails = list_mails(connection)

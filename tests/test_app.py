@@ -1,6 +1,7 @@
 import json
 import sqlite3
 import urllib.error
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -10,9 +11,13 @@ import schedule
 import sources
 
 
+def days_ago(days):
+    return (datetime.now(UTC) - timedelta(days=days)).isoformat()
+
+
 def job(key, source="acme", **changes):
     return {"id": f"{source}:{key}", "source": source, "company": "Acme", "title": "Software Engineer", "url": "https://example.com", "location": "Singapore",
-            "region": "singapore", "role": "software", "level": "mid", "posted": "2026-12-01T00:00:00+00:00", "description": "About", "salary_min": None,
+            "region": "singapore", "role": "software", "level": "mid", "posted": days_ago(1), "description": "About", "salary_min": None,
             "salary_max": None, "agency": 0, "team": "", "view_only": 0} | changes
 
 
@@ -237,3 +242,10 @@ def test_logo_names_match_loosely():
     assert logos.same_company("JPMorgan", "JPMorgan Chase") and logos.same_company("Standard Chartered Bank", "Standard Chartered")
     assert logos.same_company("IBM (HashiCorp)", "IBM") and logos.same_company("Acme Singapore Pte. Ltd.", "Acme")
     assert not logos.same_company("Sea", "Seagate") and not logos.same_company("Grab", "Grabango Co")
+
+
+def test_old_postings_drop_out_unless_tracked(call):
+    save("acme", [job(1), job(2, posted=days_ago(200)), job(3, posted=days_ago(200)), job(4, posted=None)])
+    call("/api/job", {"id": "acme:3", "status": "applied"})
+    listed = {item["id"] for item in call("/api/jobs")[1]["jobs"]}
+    assert listed == {"acme:1", "acme:3", "acme:4"}  # acme:4 has no date, so its first-seen date counts
