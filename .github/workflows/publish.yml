@@ -1,0 +1,58 @@
+# Fetches the jobs and publishes the public site each morning. A run on your own computer in the evening
+# then removes what has closed and puts back what GitHub's servers couldn't fetch.
+name: Publish site
+
+on:
+  schedule:
+    - cron: "0 1 * * *"  # 9am in Singapore; GitHub can start it late
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: publish-site
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Set up from the secrets
+        env:
+          SITE_PROFILE: ${{ secrets.SITE_PROFILE }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          if [ -z "$SITE_PROFILE" ] || [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::Add the SITE_PROFILE and DEPLOY_KEY secrets under Settings, Secrets and variables, Actions"
+            exit 1
+          fi
+          printf '%s' "$SITE_PROFILE" > profile.local.json
+          # keep the site's address and code out of this repo's public logs
+          python -c 'import json; [print(f"::add-mask::{value}") for value in json.load(open("profile.local.json")).values()]'
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
+      - name: Load what the site already lists
+        run: python seed.py "$(python -c 'import settings; print(settings.load_profile()["site_url"])')"
+      - name: Fetch
+        run: python fetch.py
+      - name: Keep the Levels.fyi jobs GitHub didn't get
+        run: python seed.py --keep-levels
+      - name: Publish
+        run: python publish.py
+      - name: Report sources that failed
+        if: always()
+        run: |
+          python - <<'PY'
+          import db
+
+          with db.connect() as connection:
+              rows = connection.execute("SELECT source, error FROM runs WHERE error IS NOT NULL ORDER BY source").fetchall()
+          message = "\n".join(f"{row['source']}: {row['error']}"[:160] for row in rows[:25]) or "none"
+          print("::notice title=Sources that failed::" + message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
+          PY

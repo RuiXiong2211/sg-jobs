@@ -26,6 +26,12 @@ def fetch_all(only: list[str] | None = None) -> bool:
     return True
 
 
+def publishes_now(setting: object, hour: int) -> bool:
+    """publish_site in your profile: true publishes after every fetch, "evening" only after a fetch started between 8pm
+    and 8am, which leaves the morning's publish to GitHub."""
+    return not 8 <= hour < 20 if setting == "evening" else bool(setting)
+
+
 def too_soon(source: str, hours: float) -> bool:
     """True if `source` last ran less than `hours` ago. Levels.fyi is fetched at most once a day; the free MCP server is meant for light personal use."""
     with db.connect() as connection:
@@ -73,7 +79,8 @@ def run_sources(only: list[str] | None) -> None:
 
 if __name__ == "__main__":
     print(f"--- {db.now()}")
-    if fetch_all(sys.argv[1:] or None) and load_profile().get("publish_site"):
+    hour = datetime.now().hour  # when it started, since a fetch takes a while
+    if fetch_all(sys.argv[1:] or None) and publishes_now(load_profile().get("publish_site"), hour):
         import publish  # here, not at the top: publish imports the server, which imports this file
 
         publish.main()

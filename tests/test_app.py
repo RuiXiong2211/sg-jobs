@@ -321,3 +321,17 @@ def test_public_site_counts_visits_only_when_set_up(monkeypatch):
     assert "goatcounter" not in public_site.page()
     monkeypatch.setattr(public_site, "load_profile", lambda: {"goatcounter": "example"})
     assert 'data-goatcounter="https://example.goatcounter.com/count"' in public_site.page()
+
+
+def test_github_run_keeps_levels_jobs_it_did_not_see():
+    save("levels", [job(1, source="levels", company="Gamma")])
+    save("levels", [job(2, source="levels", company="Delta")])  # a partial result, which closes job 1
+    seed.keep_levels()
+    assert sorted(found["id"] for found in public_site.export()["jobs"]) == ["levels:1", "levels:2"]
+
+
+@pytest.mark.parametrize(("setting", "hour", "publishes"), [(True, 9, True), ("evening", 9, False), ("evening", 21, True), ("evening", 7, True), (None, 21, False)])
+def test_publish_setting(setting, hour, publishes):
+    import fetch
+
+    assert fetch.publishes_now(setting, hour) is publishes

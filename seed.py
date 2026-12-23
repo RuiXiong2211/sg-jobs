@@ -1,7 +1,7 @@
 """Loads the listings already on the public site into an empty database, so a run on a fresh machine (GitHub) keeps
 when each job was first seen, the last good list for a source that fails now, and when Levels.fyi was last fetched.
 
-Usage: python seed.py <site address>
+Usage: python seed.py <site address>, then after the fetch, python seed.py --keep-levels
 """
 import sys
 from typing import Any
@@ -24,5 +24,16 @@ def seed(data: dict[str, Any]) -> int:
     return len(rows)
 
 
+def keep_levels() -> None:
+    """GitHub's servers get only part of Levels.fyi's results, so a run there adds to the list and never removes from it.
+    The run on your own computer does the removing."""
+    with db.connect() as connection:
+        connection.execute("UPDATE jobs SET closed=0 WHERE source='levels'")
+        db.link_duplicates(connection)
+
+
 if __name__ == "__main__":
-    print(f"loaded {seed(get_json(sys.argv[1].rstrip('/') + '/jobs.json'))} jobs from the site")
+    if sys.argv[1] == "--keep-levels":
+        keep_levels()
+    else:
+        print(f"loaded {seed(get_json(sys.argv[1].rstrip('/') + '/jobs.json'))} jobs from the site")
