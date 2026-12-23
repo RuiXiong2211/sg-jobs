@@ -1,0 +1,41 @@
+// Public site: the page's /api calls are answered from jobs.json and the visitor's own localStorage. No server, no account.
+window.PUBLIC = true;
+(() => {
+  const KEY = "sgtj.mine";  // { jobs: { id: { status, notes, status_at } }, added: [job, ...] }
+  const read = () => { try { return { jobs: {}, added: [], ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { jobs: {}, added: [] }; } };
+  const write = mine => localStorage.setItem(KEY, JSON.stringify(mine));
+  const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  let listings = null;
+  const realFetch = window.fetch.bind(window);
+
+  window.fetch = async (path, options = {}) => {
+    if (typeof path !== "string" || !path.startsWith("/api/")) return realFetch(path, options);
+    const body = options.body ? JSON.parse(options.body) : null, mine = read();
+    if (path === "/api/jobs") {
+      listings ??= await realFetch("jobs.json", { cache: "no-cache" }).then(response => response.json());
+      const jobs = [...listings.jobs, ...mine.added].map(job => ({ ...job, ...(mine.jobs[job.id] || {}) }));
+      return reply({ ...listings, jobs, fetching: false, progress: null, mails: [], gmail: false, logos: Object.keys(listings.logo_files) });
+    }
+    if (path === "/api/job" && body) {
+      const saved = mine.jobs[body.id] || {};
+      if (body.status && body.status !== saved.status) saved.status_at = "status_at" in body ? body.status_at : new Date().toISOString();
+      if (body.status) saved.status = body.status;
+      if (typeof body.notes === "string") saved.notes = body.notes;
+      mine.jobs[body.id] = saved; write(mine);
+      return reply({ ok: true });
+    }
+    if (path.startsWith("/api/job?id=")) return reply({ description: "" });  // descriptions stay on the employer's site
+    if (path === "/api/add" && body) {
+      const url = String(body.url || "").trim();
+      if (!/^https?:\/\//.test(url)) return reply({ error: "Enter a link starting with https://" }, 400);
+      const id = "added:" + url, now = new Date().toISOString();
+      mine.added = mine.added.filter(job => job.id !== id).concat([{ id, source: "manual", company: String(body.company).slice(0, 200), title: String(body.title).slice(0, 300),
+        url, location: "", region: "singapore", role: null, level: null, posted: now, salary_min: null, salary_max: null, agency: 0, team: "",
+        salary_from_mcf: 0, first_seen: now, view_only: 0, closed: 0, status: "new", notes: "", status_at: null }]);
+      mine.jobs[id] = { ...(mine.jobs[id] || {}), status: "shortlisted", status_at: now };
+      write(mine);
+      return reply({ matched: false });
+    }
+    return reply({ error: "Not available on the public site" }, 400);
+  };
+})();

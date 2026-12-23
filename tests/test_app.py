@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 import db
+import public_site
 import schedule
 import sources
 
@@ -257,3 +258,17 @@ def test_levels_runs_at_most_once_a_day():
     with db.connect() as connection:
         db.save_run(connection, "levels", 5, None)
     assert fetch.too_soon("levels", 20) and not fetch.too_soon("levels", 0)
+
+
+def test_public_site_leaves_out_personal_and_restricted_jobs(call, tmp_path):
+    save("acme", [job(1), job(2), job(3, posted=days_ago(400))])
+    save("mcf", [job(1, source="mcf")])
+    save("levels", [job(1, source="levels")])
+    call("/api/job", {"id": "acme:1", "status": "applied", "notes": "Interview on Friday"})
+    call("/api/add", {"url": "https://example.com/mine", "company": "Mine", "title": "Engineer"})
+    data = public_site.build(tmp_path / "site")
+    assert sorted(found["id"] for found in data["jobs"]) == ["acme:1", "acme:2"]
+    assert {(found["status"], found["notes"]) for found in data["jobs"]} == {("new", "")}
+    assert all("description" not in found for found in data["jobs"])
+    written = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert "window.PUBLIC = true" in written and "SG Tech &amp; Finance jobs" in written and "Interview on Friday" not in (tmp_path / "site" / "jobs.json").read_text()

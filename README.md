@@ -61,6 +61,10 @@ You do the logins, passwords and CAPTCHAs yourself. Some Workday sites block aut
 
 Everything the app reads is listed in `config.json`. To add a company, put its name and its ID on its hiring system under the matching key. The ID is in its job board's address: `"Acme": "acme"` under `greenhouse` for `boards.greenhouse.io/acme`, or under `ashby` for `jobs.ashbyhq.com/acme`. Searches for MyCareersFuture and Levels.fyi are under `mcf_searches` and `levels_searches`.
 
+## Public site
+
+`uv run public_site.py` builds a static copy of the jobs page in `site/`, called SG Tech & Finance jobs, for anyone to use without an account. Visitors' shortlists, statuses and notes stay in their own browser. Nothing personal goes into it: every job is reset to new with no notes, and your mail and added jobs stay behind. MyCareersFuture's and Levels.fyi's listings are left out, since their terms don't allow showing them on another site.
+
 ## Development
 
 Python 3.14, standard library only. Checks: `uv run pytest -q`, `uv run ruff check .` and `uv run mypy .`.
