@@ -1,5 +1,6 @@
 import json
 import sqlite3
+import subprocess
 import urllib.error
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -8,6 +9,7 @@ import pytest
 
 import db
 import public_site
+import publish
 import schedule
 import sources
 
@@ -260,15 +262,33 @@ def test_levels_runs_at_most_once_a_day():
     assert fetch.too_soon("levels", 20) and not fetch.too_soon("levels", 0)
 
 
-def test_public_site_leaves_out_personal_and_restricted_jobs(call, tmp_path):
+def test_public_site_leaves_out_personal_jobs(call, tmp_path):
     save("acme", [job(1), job(2), job(3, posted=days_ago(400))])
-    save("mcf", [job(1, source="mcf")])
-    save("levels", [job(1, source="levels")])
+    save("mcf", [job(1, source="mcf", company="Beta")])
+    save("levels", [job(1, source="levels", company="Gamma")])
     call("/api/job", {"id": "acme:1", "status": "applied", "notes": "Interview on Friday"})
     call("/api/add", {"url": "https://example.com/mine", "company": "Mine", "title": "Engineer"})
     data = public_site.build(tmp_path / "site")
-    assert sorted(found["id"] for found in data["jobs"]) == ["acme:1", "acme:2"]
+    assert sorted(found["id"] for found in data["jobs"]) == ["acme:1", "acme:2", "levels:1", "mcf:1"]
     assert {(found["status"], found["notes"]) for found in data["jobs"]} == {("new", "")}
     assert all("description" not in found for found in data["jobs"])
     written = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
     assert "window.PUBLIC = true" in written and "SG Tech &amp; Finance jobs" in written and "Interview on Friday" not in (tmp_path / "site" / "jobs.json").read_text()
+
+
+def test_publish_keeps_one_commit_on_gh_pages(tmp_path, monkeypatch):
+    origin, repo = tmp_path / "origin.git", tmp_path / "repo"
+    subprocess.run(["git", "init", "-q", "--bare", origin], check=True)
+    subprocess.run(["git", "init", "-q", repo], check=True)
+    for args in (["remote", "add", "origin", str(origin)], ["config", "user.name", "Test"], ["config", "user.email", "test@example.com"]):
+        subprocess.run(["git", "-C", repo, *args], check=True)
+    monkeypatch.setattr(publish, "ROOT", repo)
+    save("acme", [job(1)])
+    publish.publish()
+    publish.publish()
+
+    def on_branch(*args):
+        return subprocess.run(["git", "-C", origin, *args], capture_output=True, text=True, check=True).stdout.split()
+
+    assert on_branch("rev-list", "--count", "gh-pages") == ["1"]
+    assert {".nojekyll", "index.html", "jobs.json"} <= set(on_branch("ls-tree", "--name-only", "gh-pages"))

@@ -63,7 +63,9 @@ Everything the app reads is listed in `config.json`. To add a company, put its n
 
 ## Public site
 
-`uv run public_site.py` builds a static copy of the jobs page in `site/`, called SG Tech & Finance jobs, for anyone to use without an account. Visitors' shortlists, statuses and notes stay in their own browser. Nothing personal goes into it: every job is reset to new with no notes, and your mail and added jobs stay behind. MyCareersFuture's and Levels.fyi's listings are left out, since their terms don't allow showing them on another site.
+`uv run public_site.py` builds a static copy of the jobs page in `site/`, called SG Tech & Finance jobs, for anyone to use without an account. Visitors' shortlists, statuses and notes stay in their own browser. Nothing personal goes into it: every job is reset to new with no notes, and your mail and added jobs stay behind. It includes MyCareersFuture's and Levels.fyi's listings: the maintainer of this repo has received approval to show them. That approval doesn't cover other copies, so if you publish your own, get your own approval first or add `"mcf"` and `"levels"` to `SKIP_SOURCES` in `public_site.py`.
+
+`uv run publish.py` builds the site and pushes it to the `gh-pages` branch, which GitHub Pages serves. The branch is replaced each time. To publish after every scheduled fetch, add `"publish_site": true` to `profile.local.json`. Results are logged in `data/publish.log`.
 
 ## Development
 

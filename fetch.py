@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 import db
 import logos
 import mail
-from settings import load_config
+from settings import load_config, load_profile
 from sources import all_sources, exchange_rates
 
 LOCK_PORT = 8798
@@ -73,4 +73,7 @@ def run_sources(only: list[str] | None) -> None:
 
 if __name__ == "__main__":
     print(f"--- {db.now()}")
-    fetch_all(sys.argv[1:] or None)
+    if fetch_all(sys.argv[1:] or None) and load_profile().get("publish_site"):
+        import publish  # here, not at the top: publish imports the server, which imports this file
+
+        publish.main()

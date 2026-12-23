@@ -3,8 +3,8 @@
 Usage: uv run public_site.py [out dir, default site]. Serve the folder with any static host.
 
 Nothing personal goes out: every job is reset to "new" with no notes, and mail, descriptions and the owner's own
-added jobs stay behind. Levels.fyi's and MyCareersFuture's listings are left out, since their terms don't allow
-showing them on another site. Visitors' shortlists and notes live in their own browser (public/shim.js).
+added jobs stay behind. Levels.fyi's and MyCareersFuture's listings are included; the maintainer has approval to show
+them. Visitors' shortlists and notes live in their own browser (public/shim.js).
 """
 import json
 import shutil
@@ -19,20 +19,16 @@ import server
 ROOT = Path(__file__).parent
 PUBLIC_FIELDS = ("id", "source", "company", "title", "url", "location", "region", "role", "level", "posted", "salary_min", "salary_max",
                  "agency", "team", "salary_from_mcf", "first_seen")
-SKIP_SOURCES = {"levels", "mcf", "manual"}
-MCF_SITE = {"name": "MyCareersFuture", "covers": "Most Singapore employers, with pay ranges",
-            "why": "Its terms don't allow showing its listings on other sites", "url": "https://www.mycareersfuture.gov.sg/"}
+SKIP_SOURCES = {"manual"}
 SWAPS = [  # (text in index.html, text on the public site)
     ('src: "/logo?company=" + encodeURIComponent(name)', 'src: "logos/" + data.logo_files[name]'),
     ("if (!data.gmail) nodes.push(gmailHelp());", "if (!data.gmail && !window.PUBLIC) nodes.push(gmailHelp());"),
     (("To apply, open Claude Code in this app's folder and say “prepare my shortlist”. You see every answer first, and nothing is submitted until you confirm. "
       "It needs the Claude in Chrome extension, and you do the logins and CAPTCHAs yourself."),
      "Your shortlist, statuses and notes are saved in this browser only. No account needed."),
-    ("Jobs are fetched at 9am and 9pm while the schedule is on, or any time with Fetch now.", "Jobs are refreshed every hour."),
+    ("Jobs are fetched at 9am and 9pm while the schedule is on, or any time with Fetch now.", "Jobs are refreshed twice a day."),
     ("<title>SG tech jobs</title>", "<title>SG Tech &amp; Finance jobs</title>"),
     ('stroke-width="2.5"/></svg>SG tech jobs</h1>', 'stroke-width="2.5"/></svg>SG Tech &amp; Finance jobs</h1>'),
-    ('<option value="levels">Levels.fyi</option>', ""),
-    ('<option value="mcf">MyCareersFuture</option>', ""),
     ("Can't reach the app. Start it again, then reload this page.", "Couldn't load the jobs. Check your connection, then reload this page."),
     ("No description saved for this job. Open the posting to read it.", "Read the full description on the employer's site."),
     ("The list is in manual_sites in config.json.", "Each link opens the site in a new tab."),
@@ -50,7 +46,7 @@ def export() -> dict[str, Any]:
     companies = {job["company"] for job in jobs}
     files = {name: entry["file"] for name, entry in logos.load_index().items() if entry.get("file") and name in companies}
     runs = [{"source": run["source"], "at": run["at"], "count": run["count"], "error": None} for run in listed["runs"] if run["source"] not in SKIP_SOURCES | {"gmail"}]
-    return {"jobs": jobs, "runs": runs, "tracked": listed["tracked"], "pay_target": 3000, "logo_files": files, "manual_sites": [MCF_SITE, *listed["manual_sites"]]}
+    return {"jobs": jobs, "runs": runs, "tracked": listed["tracked"], "pay_target": 3000, "logo_files": files, "manual_sites": listed["manual_sites"]}
 
 
 def page() -> str:
