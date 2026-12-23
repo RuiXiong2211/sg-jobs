@@ -1,5 +1,7 @@
 # SG tech jobs
 
+**Try it live: https://sgtechjobs.github.io/**
+
 A page of tech jobs in Singapore and remote that runs on your own computer and refreshes itself twice a day.
 
 ![Searching for forward deployed roles, sorted by pay](docs/demo.gif)
