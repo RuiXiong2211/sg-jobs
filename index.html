@@ -96,7 +96,7 @@ h2 { font-size:16px; margin:0; } h2.section { margin:12px 0 -4px; display:flex; 
 .tag { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:6px; font-size:12px; font-weight:500; background:var(--line); color:var(--ink); }
 .tag.warn { background:var(--warn-bg); color:var(--warn); }
 .side { text-align:right; white-space:nowrap; }
-.pay-text { font-weight:700; font-size:15px; line-height:1.35; color:var(--pay); font-variant-numeric:tabular-nums; } .side .date { margin-top:6px; } .pay-text.none { color:var(--soft); font-weight:500; font-size:13px; }
+.pay-text { font-weight:700; font-size:15px; line-height:1.35; color:var(--pay); font-variant-numeric:tabular-nums; } .side .date { margin-top:6px; } .pay-text.none { color:var(--soft); font-weight:500; font-size:13px; } .pay-note { font-size:12px; color:var(--soft); font-style:italic; }
 .note { margin-top:6px; font-size:13px; color:var(--soft); white-space:pre-wrap; border-left:2px solid var(--line-strong); padding-left:8px; }
 .actions { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; align-items:center; }
 .actions button, .actions select, .actions a.btn { min-height:30px; padding:0 10px; font-size:13px; }
@@ -188,7 +188,7 @@ dialog form { display:grid; gap:14px; } dialog h2 { font-size:18px; } dialog lab
     <details class="group" id="roleDrop" open><summary><span>Role</span><span class="val" id="roleSummary"></span></summary><div class="body"><fieldset id="role"><legend class="sr">Role</legend></fieldset></div></details>
     <details class="group" id="levelDrop" open><summary><span>Level</span><span class="val" id="levelSummary"></span></summary><div class="body"><fieldset id="level"><legend class="sr">Level</legend></fieldset></div></details>
     <label class="field"><span>Posted</span><select id="posted"><option value="0">Any time</option><option value="7">Last week</option><option value="30">Last month</option><option value="90">Last 3 months</option><option value="365">Last year</option></select></label>
-    <label class="field"><span>Source</span><select id="source"><option value="all">All sources</option><option value="direct">Target companies' own sites</option><option value="mcf">MyCareersFuture</option><option value="hn">Hacker News: Who is hiring</option><option value="levels">Levels.fyi</option></select></label>
+    <label class="field"><span>Source</span><select id="source"><option value="all">All sources</option><option value="direct">Company careers sites</option><option value="mcf">MyCareersFuture</option><option value="hn">Hacker News: Who is hiring</option><option value="levels">Levels.fyi</option></select></label>
     <label class="check pad"><input type="checkbox" id="noAgency">Hide recruitment agencies</label>
   </aside>
   <div class="results">
@@ -401,8 +401,10 @@ function payBlock(job) {
   if (!job.salary_max) return [el("div", { className: "pay-text none", textContent: "Pay not listed" })];
   const range = job.salary_min && job.salary_min !== job.salary_max ? `${money(job.salary_min)} – ${money(job.salary_max)}` : money(job.salary_max);
   const year = job.salary_min && job.salary_min !== job.salary_max ? `${thousands(job.salary_min * 12)} – ${thousands(job.salary_max * 12)}` : thousands(job.salary_max * 12);
-  return [el("div", { className: "pay-text", textContent: range, title: job.salary_from_mcf ? "Pay from the matching MyCareersFuture listing" : "" }),
-    el("div", { className: "soft num", textContent: `a month · ${year} a year` })];
+  return [el("div", { className: "pay-text", textContent: range }),
+    el("div", { className: "soft num", textContent: `a month · ${year} a year` }),
+    job.source === "levels" ? el("div", { className: "pay-note", textContent: "Levels.fyi estimate", title: "Base pay from Levels.fyi, converted from USD" })
+      : job.salary_from_mcf ? el("div", { className: "pay-note", textContent: "Pay from MyCareersFuture", title: "From the matching MyCareersFuture listing" }) : null].filter(Boolean);
 }
 function jobCard(job) {
   const chosen = job.status !== "new", shortlisted = job.status === "shortlisted";
@@ -543,6 +545,9 @@ function sourceName(source) {
   return SOURCE_NAMES[source] || Object.keys(data.tracked).find(name => data.tracked[name] === source) || source;
 }
 function emptyJobs() {
+  if (!data.jobs.length) return el("div", { className: "empty" },
+    el("p", {}, el("strong", { textContent: "No jobs yet. " }), data.fetching ? "The first fetch is running and takes a few minutes. Jobs appear here when it's done."
+      : "Click Fetch now at the top to get them. The first fetch takes a few minutes."));
   const options = widenings();
   const wide = { ...DEFAULTS, pay: 8000, region: every("region"), role: every("role"), level: every("level"), search: filters.search };
   const searchAlone = filters.search && !openJobs().some(job => matches(job, wide));
@@ -590,7 +595,7 @@ const VIEWS = {
       target.scrollIntoView({ behavior: "smooth", block: "start" });
     } }, el("div", { className: "n", textContent: counts[status] || 0 }), el("div", { className: "soft", textContent: label }));
     return [el("div", { className: "page-head" }, el("div", {}, el("h2", { style: "font-size:20px", textContent: "My applications" }),
-      el("p", { className: "soft", textContent: "To apply, open Claude Code in this app's folder and say “prepare my shortlist”. You see every answer first, and nothing is submitted until you confirm." }))),
+      el("p", { className: "soft", textContent: "To apply, open Claude Code in this app's folder and say “prepare my shortlist”. You see every answer first, and nothing is submitted until you confirm. It needs the Claude in Chrome extension, and you do the logins and CAPTCHAs yourself." }))),
       el("div", { className: "tiles" }, tile("shortlisted", "Shortlisted"), tile("ready", "Ready to confirm"), tile("applied", "Applied"), tile("rejected", "Rejected")),
       ...mailSection(),
       ...(nodes.length ? nodes : [el("div", { className: "empty" }, el("p", { textContent: "Nothing here yet. Shortlist jobs from the Jobs tab, or add one with “Add a job link”." }),
@@ -613,7 +618,7 @@ const VIEWS = {
     return [el("div", { className: "page-head" }, el("div", { className: "grow" }, el("h2", { style: "font-size:20px", textContent: "Companies" }),
       el("p", { className: "soft", textContent: `Choose a company to see its jobs. “Match” counts jobs that pass your Jobs filters (${summary}). “All tech” ignores them.` })),
       el("button", { textContent: "Change filters", onclick: () => go("jobs") })),
-      el("h2", { className: "section" }, "Tracked directly", el("span", { className: "count", textContent: direct.length })),
+      el("h2", { className: "section" }, "Company careers sites", el("span", { className: "count", textContent: direct.length })),
       table(["Company", "Match", "All tech", "levels.fyi", "Status"], direct.map(name => [...row(name), state(name)])),
       el("h2", { className: "section", style: "margin-top:28px" }, "Other employers on MyCareersFuture", el("span", { className: "count", textContent: others.length })),
       table(["Company", "Match", "All tech", "levels.fyi"], others.map(row))];
@@ -647,7 +652,8 @@ function render() {
   $("fetch").textContent = data.fetching ? "Fetching…" : "Fetch now";
   $("fetched").textContent = data.fetching ? (progress?.total ? `Fetching ${progress.done} of ${progress.total} sources` : "Fetching…")
     : last ? "Updated " + new Date(last).toLocaleString("en-SG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "Not fetched yet";
-  $("fetch").title = $("fetched").textContent;  // the status text is hidden on narrow screens
+  $("fetched").title = "Jobs are fetched at 9am and 9pm while the schedule is on, or any time with Fetch now.";
+  $("fetch").title = `${$("fetched").textContent}. ${$("fetched").title}`;  // the status text is hidden on narrow screens
 }
 function restoreFocus(id, caret) {
   const target = id && document.getElementById(id);
