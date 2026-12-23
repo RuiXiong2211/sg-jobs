@@ -1,4 +1,5 @@
-"""Builds the public site and puts it on the repo's gh-pages branch, which GitHub Pages serves.
+"""Builds the public site and pushes it to the branch GitHub Pages serves: gh-pages in this repo, or main in the
+repo named by "publish_repo" in profile.local.json.
 
 Usage: uv run publish.py. With "publish_site": true in profile.local.json, each scheduled fetch runs it too.
 The branch holds a single commit, replaced every time, so old listings don't pile up in the repo.
@@ -11,9 +12,12 @@ from pathlib import Path
 
 import db
 import public_site
+from settings import load_profile
 
 ROOT = Path(__file__).parent
-BRANCH = "gh-pages"
+# The published commit carries this name, not yours. A .invalid address can't belong to any account.
+AUTHOR = {"GIT_AUTHOR_NAME": "Site publisher", "GIT_AUTHOR_EMAIL": "publisher@site.invalid",
+          "GIT_COMMITTER_NAME": "Site publisher", "GIT_COMMITTER_EMAIL": "publisher@site.invalid"}
 
 
 def git(*args: str, env: dict[str, str] | None = None) -> str:
@@ -27,6 +31,11 @@ def git(*args: str, env: dict[str, str] | None = None) -> str:
     return done.stdout.strip()
 
 
+def destination() -> tuple[str, str]:
+    repo = load_profile().get("publish_repo")  # kept in your profile, so this code doesn't say where the site is
+    return (repo, "main") if repo else ("origin", "gh-pages")
+
+
 def publish() -> str:
     with tempfile.TemporaryDirectory() as folder:
         site = Path(folder) / "site"
@@ -36,8 +45,9 @@ def publish() -> str:
         (site / ".nojekyll").touch()  # serve the files as they are
         index = {"GIT_INDEX_FILE": str(Path(folder) / "index")}  # a throwaway index, so your checkout is never touched
         git(f"--work-tree={site}", "add", "--all", "--force", env=index)
-        commit = git("commit-tree", git("write-tree", env=index), "-m", "Update the public site")
-        git("push", "--force", "origin", f"{commit}:refs/heads/{BRANCH}")
+        commit = git("commit-tree", git("write-tree", env=index), "-m", "Update the public site", env=AUTHOR)
+        repo, branch = destination()
+        git("push", "--force", repo, f"{commit}:refs/heads/{branch}")
     return f"published {len(data['jobs'])} jobs"
 
 

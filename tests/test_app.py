@@ -276,13 +276,15 @@ def test_public_site_leaves_out_personal_jobs(call, tmp_path):
     assert "window.PUBLIC = true" in written and "SG Tech &amp; Finance jobs" in written and "Interview on Friday" not in (tmp_path / "site" / "jobs.json").read_text()
 
 
-def test_publish_keeps_one_commit_on_gh_pages(tmp_path, monkeypatch):
+@pytest.mark.parametrize(("separate", "branch"), [(False, "gh-pages"), (True, "main")])
+def test_publish_keeps_one_anonymous_commit(tmp_path, monkeypatch, separate, branch):
     origin, repo = tmp_path / "origin.git", tmp_path / "repo"
     subprocess.run(["git", "init", "-q", "--bare", origin], check=True)
     subprocess.run(["git", "init", "-q", repo], check=True)
     for args in (["remote", "add", "origin", str(origin)], ["config", "user.name", "Test"], ["config", "user.email", "test@example.com"]):
         subprocess.run(["git", "-C", repo, *args], check=True)
     monkeypatch.setattr(publish, "ROOT", repo)
+    monkeypatch.setattr(publish, "load_profile", lambda: {"publish_repo": str(origin)} if separate else {})  # never your real one
     save("acme", [job(1)])
     publish.publish()
     publish.publish()
@@ -290,5 +292,6 @@ def test_publish_keeps_one_commit_on_gh_pages(tmp_path, monkeypatch):
     def on_branch(*args):
         return subprocess.run(["git", "-C", origin, *args], capture_output=True, text=True, check=True).stdout.split()
 
-    assert on_branch("rev-list", "--count", "gh-pages") == ["1"]
-    assert {".nojekyll", "index.html", "jobs.json"} <= set(on_branch("ls-tree", "--name-only", "gh-pages"))
+    assert on_branch("rev-list", "--count", branch) == ["1"]
+    assert on_branch("log", "--format=%ae %ce", branch) == ["publisher@site.invalid", "publisher@site.invalid"]
+    assert {".nojekyll", "index.html", "jobs.json"} <= set(on_branch("ls-tree", "--name-only", branch))
