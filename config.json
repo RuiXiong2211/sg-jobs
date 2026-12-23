@@ -1,5 +1,6 @@
 {
   "greenhouse": {
+    "GovTech": "govtech",
     "Databricks": "databricks", "Anthropic": "anthropic", "Stripe": "stripe", "Binance": "binance", "OKX": "okx",
     "Coinbase": "coinbase", "Thunes": "thunes", "Twilio": "twilio", "AssemblyAI": "assemblyai", "MongoDB": "mongodb",
     "GitLab": "gitlab", "Elastic": "elastic", "Workato": "workato", "Motional": "motional", "Datadog": "datadog",
@@ -22,8 +23,11 @@
     "Plaid": "plaid", "Consensys": "consensys", "Runway": "runway", "Vanta": "vanta", "Thought Machine": "thought-machine"
   },
   "smartrecruiters": { "Grab": "grab", "Wise": "wise", "Foodpanda (Delivery Hero)": "deliveryhero", "Carousell": "carousellgroup", "Canva": "canva" },
-  "workable": { "Funding Societies": "fundingsocieties" },
+  "workable": { "Funding Societies": "fundingsocieties", "YouTrip": "youtrip" },
   "manual_sites": [
+    { "name": "eFinancialCareers", "covers": "Finance, banking and fintech jobs", "why": "Its terms ban robots and data mining; use its email alerts", "url": "https://www.efinancialcareers.sg/" },
+    { "name": "Standard Chartered", "covers": "Standard Chartered", "why": "Uses a hiring system the app can't read (SuccessFactors)", "url": "https://jobs.standardchartered.com/" },
+    { "name": "JPMorgan Chase", "covers": "JPMorgan Chase", "why": "Uses a hiring system the app can't read (Oracle)", "url": "https://www.jpmorganchase.com/careers" },
     { "name": "LinkedIn Jobs", "covers": "Most companies", "why": "Its rules ban automated access", "url": "https://www.linkedin.com/jobs/search/?keywords=software%20engineer&location=Singapore" },
     { "name": "Careers@Gov", "covers": "MINDEF, DOTC (Digital and Intelligence Service) and other public agencies", "why": "Its terms forbid copying and caching, and it blocks automated tools", "url": "https://jobs.careers.gov.sg/" },
     { "name": "MINDEF IT vacancies", "covers": "MINDEF digital and IT roles", "why": "Listed on Careers@Gov", "url": "https://www.mindef.gov.sg/dxo/careers/job-vacancies/information-technology" },
@@ -42,12 +46,14 @@
     { "name": "Y Combinator Work at a Startup", "covers": "YC startups", "why": "Needs a login", "url": "https://www.workatastartup.com/jobs" },
     { "name": "Glassdoor", "covers": "Most employers, with reviews", "why": "Needs a login", "url": "https://www.glassdoor.sg/Job/index.htm" }
   ],
-  "lever": { "ShopBack": "shopback-2", "Palantir": "palantir", "Sonar": "sonarsource", "Zilliz": "zilliz", "Ninja Van": "ninjavan" },
+  "lever": { "ShopBack": "shopback-2", "Palantir": "palantir", "Sonar": "sonarsource", "Zilliz": "zilliz", "Ninja Van": "ninjavan", "Nium": "nium" },
   "eightfold": {
     "NVIDIA": ["jobs.nvidia.com", "nvidia.com"],
-    "PayPal": ["paypal.eightfold.ai", "paypal.com"]
+    "PayPal": ["paypal.eightfold.ai", "paypal.com"],
+    "Citi": ["citi.eightfold.ai", "citi.com"]
   },
   "workday": {
+    "DBS": ["dbs.wd3", "DBS_Careers"], "UOB": ["uobgroup.wd3", "UOBExternal"],
     "Salesforce": ["salesforce.wd12", "External_Career_Site"], "Red Hat": ["redhat.wd5", "jobs"], "HPE": ["hpe.wd5", "Jobsathpe"],
     "Mastercard": ["mastercard.wd1", "CorporateCareers"], "Visa": ["visa.wd5", "Visa"], "Adobe": ["adobe.wd5", "external_experienced"],
     "Cisco": ["cisco.wd5", "Cisco_Careers"], "Broadcom": ["broadcom.wd1", "External_Career"], "Zoom": ["zoom.wd5", "Zoom"], "Snap": ["snapchat.wd1", "snap"], "Cloudera": ["cloudera.wd5", "external_career"],
