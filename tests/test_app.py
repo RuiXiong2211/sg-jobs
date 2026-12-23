@@ -11,6 +11,7 @@ import db
 import public_site
 import publish
 import schedule
+import seed
 import sources
 
 
@@ -295,3 +296,21 @@ def test_publish_keeps_one_anonymous_commit(tmp_path, monkeypatch, separate, bra
     assert on_branch("rev-list", "--count", branch) == ["1"]
     assert on_branch("log", "--format=%ae %ce", branch) == ["publisher@site.invalid", "publisher@site.invalid"]
     assert {".nojekyll", "index.html", "jobs.json"} <= set(on_branch("ls-tree", "--name-only", branch))
+
+
+def test_seed_restores_what_the_site_listed(tmp_path, monkeypatch):
+    import fetch
+
+    save("acme", [job(1, posted=None)])
+    save("levels", [job(1, source="levels", company="Gamma")])
+    with db.connect() as connection:
+        db.save_run(connection, "levels", 1, None)
+    before = public_site.export()
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "fresh" / "jobs.db")
+    assert seed.seed(before) == 2
+    after = public_site.export()
+    by_id = lambda data: sorted(data["jobs"], key=lambda found: found["id"])
+    assert by_id(after) == by_id(before) and after["runs"] == before["runs"]
+    assert fetch.too_soon("levels", 20)
+    with pytest.raises(ValueError, match="only fills an empty one"):
+        seed.seed(before)
