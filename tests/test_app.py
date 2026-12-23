@@ -345,3 +345,20 @@ def test_publish_setting(setting, hour, publishes):
     import fetch
 
     assert fetch.publishes_now(setting, hour) is publishes
+
+
+def test_public_site_helps_search_engines_without_trusting_listings(tmp_path, monkeypatch):
+    monkeypatch.setattr(public_site, "load_profile", lambda: {"site_url": "https://example.github.io/", "google_verification": "abc123"})
+    save("acme", [job(1, title='<img src=x onerror="alert(1)"> Engineer'), job(2, title="Engineer in Spain", region="restricted")])
+    public_site.build(tmp_path / "site")
+
+    def written(name):
+        return (tmp_path / "site" / name).read_text(encoding="utf-8")
+
+    assert "<img src=x" not in written("index.html") and "&lt;img src=x onerror=" in written("index.html")
+    assert "Engineer in Spain" not in written("index.html")  # the list is headed Singapore
+    for tag in ('<link rel="canonical" href="https://example.github.io/">', 'content="abc123"', "Content-Security-Policy", 'name="description"'):
+        assert tag in written("index.html")
+    assert "User-agent: Googlebot" in written("robots.txt") and "User-agent: *\nDisallow: /" in written("robots.txt")
+    assert "Sitemap: https://example.github.io/sitemap.xml" in written("robots.txt")
+    assert "<loc>https://example.github.io/</loc>" in written("sitemap.xml")
