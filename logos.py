@@ -84,9 +84,10 @@ def icon(domain: str) -> tuple[bytes, str] | None:
             or download(f"https://www.google.com/s2/favicons?domain={domain}&sz=128") or download(f"https://icons.duckduckgo.com/ip3/{domain}.ico"))
 
 
-def update(limit: int = 15, fixed: dict[str, str | None] | None = None) -> str:
+def update(limit: int = 15, fixed: dict[str, str | None] | None = None, patient: bool = True) -> str:
     """Saves logos for companies without one, busiest first. MyCareersFuture logos cost nothing, so only the Levels.fyi
     lookups count toward `limit`. A company Levels.fyi didn't know is asked again after RETRY_DAYS.
+    `patient` waits out Levels.fyi's rate limit; a fetch passes False so it never waits minutes for logos.
     `fixed` (config's logo_domains) sets a company's domain by hand where the name matched the wrong company; None means no logo."""
     fixed = load_config().get("logo_domains", {}) if fixed is None else fixed
     LOGOS.mkdir(parents=True, exist_ok=True)
@@ -106,8 +107,8 @@ def update(limit: int = 15, fixed: dict[str, str | None] | None = None) -> str:
         found = download(MCF_LOGOS[name]) if name in MCF_LOGOS and name not in fixed else None
         entry: dict = {"checked": now, "domain": index.get(name, {}).get("domain")}
         if name in fixed:
-            entry["domain"] = fixed[name]
-            found = icon(fixed[name]) if fixed[name] else None
+            domain = entry["domain"] = fixed[name]
+            found = icon(domain) if domain else None
         elif found:
             entry["from"] = "mycareersfuture"
         elif asked >= limit:
@@ -119,7 +120,7 @@ def update(limit: int = 15, fixed: dict[str, str | None] | None = None) -> str:
                     entry["domain"] = website(name)
                     break
                 except ValueError as error:  # Levels.fyi's free limit is shared with the whole network, so it can run out early
-                    if "limit" not in str(error) or attempt == 3:
+                    if "limit" not in str(error) or attempt == 3 or not patient:
                         return f"{added} logos added, stopped: {error}"[:300]
                     time.sleep(30 * (attempt + 1))
                 except (OSError, KeyError) as error:
