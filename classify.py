@@ -34,7 +34,7 @@ FINANCE = [
                               r"financial (reporting|control|accounting|statements?)|\bcontroller\b|bookkeep\w*|general ledger|\bgl\b|consolidation|\bifrs\b|"
                               r"reconciliation|regulatory reporting|product control|fund (administration|operations)", re.IGNORECASE)),
     ("investment", re.compile(r"\binvest(ment|ments|or relations)\b|\bbank(er|ers|ing)\b|equity research|private (equity|credit|markets?)|venture|"
-                              r"\bm\s?&\s?a\b|mergers|corporate finance|capital markets|\b(dcm|ecm)\b|portfolio (manager|management|analyst)|"
+                              r"\bm\s?&\s?a\b|mergers|corporate finance|capital markets|portfolio (manager|management|analyst)|"
                               r"asset management|wealth|relationship manager|credit (analyst|officer|manager|underwrit\w*)|underwrit\w*|\btrader\b|"
                               r"\btrading (analyst|associate|assistant)|fixed income|equities|derivatives|structured products|securities", re.IGNORECASE)),
     ("analysis", re.compile(r"financ(e|ial) analys[ti]s?|financial analysis|valuations?|corporate (development|strategy)|pricing (analyst|manager|strategy)",
