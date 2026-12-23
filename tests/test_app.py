@@ -249,3 +249,11 @@ def test_old_postings_drop_out_unless_tracked(call):
     call("/api/job", {"id": "acme:3", "status": "applied"})
     listed = {item["id"] for item in call("/api/jobs")[1]["jobs"]}
     assert listed == {"acme:1", "acme:3", "acme:4"}  # acme:4 has no date, so its first-seen date counts
+
+
+def test_levels_runs_at_most_once_a_day():
+    import fetch
+    assert not fetch.too_soon("levels", 20)
+    with db.connect() as connection:
+        db.save_run(connection, "levels", 5, None)
+    assert fetch.too_soon("levels", 20) and not fetch.too_soon("levels", 0)

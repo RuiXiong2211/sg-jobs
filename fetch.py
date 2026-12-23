@@ -2,6 +2,7 @@ import socket
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import UTC, datetime, timedelta
 
 import db
 import logos
@@ -25,10 +26,19 @@ def fetch_all(only: list[str] | None = None) -> bool:
     return True
 
 
+def too_soon(source: str, hours: float) -> bool:
+    """True if `source` last ran less than `hours` ago. Levels.fyi is fetched at most once a day; the free MCP server is meant for light personal use."""
+    with db.connect() as connection:
+        row = connection.execute("SELECT at FROM runs WHERE source=?", (source,)).fetchone()
+    return bool(row) and datetime.now(UTC) - datetime.fromisoformat(row[0]) < timedelta(hours=hours)
+
+
 def run_sources(only: list[str] | None) -> None:
     config = load_config()
     started = time.monotonic()
     sources = {name: load for name, load in all_sources(config, exchange_rates()).items() if not only or name in only}
+    if not only and "levels" in sources and too_soon("levels", config.get("levels_every_hours", 20)):
+        del sources["levels"]  # its jobs from the last run stay listed
     PROGRESS.update(done=0, total=len(sources) + 1, waiting=sorted(sources), step=None)  # +1 for duplicates, Gmail and logos
     one_at_a_time = {company.lower() for company in config["workday"]}  # Workday sites share rate limits
     with ThreadPoolExecutor(8) as pool, ThreadPoolExecutor(1) as queue:
@@ -54,11 +64,10 @@ def run_sources(only: list[str] | None) -> None:
         db.link_duplicates(connection)
     if (mail_result := mail.check_and_record()) is not None:
         print(f"{time.monotonic() - started:5.1f}s gmail: {mail_result}", flush=True)
-    if config.get("levels_searches"):  # logos come from Levels.fyi too, a few per fetch to stay inside its rate limit
-        try:
-            print(f"{time.monotonic() - started:5.1f}s logos: {logos.update(patient=False)}", flush=True)
-        except Exception as error:  # noqa: BLE001
-            print(f"logos: {type(error).__name__}: {error}", flush=True)
+    try:  # MyCareersFuture logos and hand-set domains only; Levels.fyi lookups are left to `uv run logos.py`
+        print(f"{time.monotonic() - started:5.1f}s logos: {logos.update(limit=0, patient=False)}", flush=True)
+    except Exception as error:  # noqa: BLE001
+        print(f"logos: {type(error).__name__}: {error}", flush=True)
     PROGRESS["done"] = PROGRESS["total"]
 
 
