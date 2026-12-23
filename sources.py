@@ -19,7 +19,7 @@ Job = dict[str, Any]
 Fx = dict[str, float]
 META_CACHE = Path(__file__).parent / "data" / "meta_cache.json"
 WORKDAY_CACHE = Path(__file__).parent / "data" / "workday_cache.json"
-WORKDAY_GAP = 1.0
+WORKDAY_GAP = 3.0  # seconds between requests; bursts get the bot check
 WORKDAY_PAUSE = 30 * 60
 workday_lock, workday_cache_lock = threading.Lock(), threading.Lock()
 workday_last = 0.0
@@ -270,7 +270,8 @@ class WorkdayBusy(Exception):
 
 
 def workday_get(host: str, url: str, body: dict | None = None) -> Any:
-    """Workday rate-limits each company's site, so requests go one at a time with a gap, and a refusal pauses that site without retrying."""
+    """Workday's sites refuse bursts, some with a bot check, so requests go one at a time with a gap, and a refusal pauses that site
+    without retrying. The app never tries to pass the check."""
     global workday_last
     with workday_lock:
         if time.monotonic() < workday_paused.get(host, 0.0):
@@ -281,7 +282,9 @@ def workday_get(host: str, url: str, body: dict | None = None) -> Any:
         except urllib.error.HTTPError as error:
             if error.code == 429:
                 workday_paused[host] = time.monotonic() + WORKDAY_PAUSE
-                raise WorkdayBusy("Workday asked us to slow down. Skipped until the next fetch") from error
+                challenged = error.headers is not None and error.headers.get("Cf-Mitigated") == "challenge"
+                reason = "Its site showed a bot check" if challenged else "Workday asked us to slow down"
+                raise WorkdayBusy(f"{reason}. Skipped until the next fetch") from error
             raise
         finally:
             workday_last = time.monotonic()

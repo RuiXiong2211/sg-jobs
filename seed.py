@@ -12,7 +12,7 @@ from sources import get_json
 
 def seed(data: dict[str, Any]) -> int:
     columns = (*db.FIELDS, "salary_from_mcf", "first_seen", "last_seen")
-    rows = [job | {"description": "", "last_seen": job["first_seen"]} for job in data["jobs"]]  # the site carries no descriptions
+    rows = [job | {"description": job.get("preview", ""), "last_seen": job["first_seen"]} for job in data["jobs"]]  # the site carries only previews
     db.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with db.connect() as connection:
         if connection.execute("SELECT 1 FROM jobs LIMIT 1").fetchone():

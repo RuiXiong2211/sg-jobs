@@ -2,17 +2,19 @@
 
 Usage: uv run public_site.py [out dir, default site]. Serve the folder with any static host.
 
-Nothing personal goes out: every job is reset to "new" with no notes, and mail, descriptions and the owner's own
-added jobs stay behind. Levels.fyi's and MyCareersFuture's listings are included; the maintainer has approval to show
+Nothing personal goes out: every job is reset to "new" with no notes, and mail and the owner's own added jobs stay
+behind. Of each description only the first few lines go out, as a preview. Levels.fyi's and MyCareersFuture's listings are included; the maintainer has approval to show
 them. Visitors' shortlists and notes live in their own browser (public/shim.js).
 """
 import json
+import re
 import shutil
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import db
 import logos
 import server
 from settings import load_profile
@@ -21,6 +23,9 @@ ROOT = Path(__file__).parent
 PUBLIC_FIELDS = ("id", "source", "company", "title", "url", "location", "region", "role", "level", "posted", "salary_min", "salary_max",
                  "agency", "team", "salary_from_mcf", "first_seen")
 SKIP_SOURCES = {"manual"}
+PREVIEW_LENGTH = 320
+ROLE_HEADING = re.compile(r"^(?:about the (?:role|job|position|opportunity)|the role|the opportunity|role overview|job description|"
+                          r"what you(?:['’]ll| will) (?:do|be doing)|(?:key |job )?responsibilities)[ \t]*[:?]?[ \t]*$", re.IGNORECASE | re.MULTILINE)
 SWAPS = [  # (text in index.html, text on the public site)
     ('src: "/logo?company=" + encodeURIComponent(name)', 'src: "logos/" + data.logo_files[name]'),
     ("if (!data.gmail) nodes.push(gmailHelp());", "if (!data.gmail && !window.PUBLIC) nodes.push(gmailHelp());"),
@@ -37,6 +42,15 @@ SWAPS = [  # (text in index.html, text on the public site)
 ]
 
 
+def preview(description: str) -> str:
+    """The first lines of a description, from its "About the role" heading if it has one, since many open with the same company blurb."""
+    found = ROLE_HEADING.search(description)
+    text = " ".join(description[found.end() if found else 0:].split()) or " ".join(description.split())
+    if len(text) <= PREVIEW_LENGTH:
+        return text
+    return text[:PREVIEW_LENGTH - 1].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"
+
+
 def export() -> dict[str, Any]:
     listed = server.list_jobs()
     # The age cutoff again, without the app's exception for tracked jobs, so nothing hints at what the owner tracks.
@@ -44,6 +58,11 @@ def export() -> dict[str, Any]:
     jobs = [{key: job[key] for key in PUBLIC_FIELDS} | {"status": "new", "notes": "", "status_at": None, "view_only": 0, "closed": 0}
             for job in listed["jobs"] if job["source"] not in SKIP_SOURCES and not job["view_only"] and not job["closed"]
             and (job["posted"] or job["first_seen"]) >= cutoff]
+    with db.connect() as connection:
+        texts = {row["id"]: row["description"] for row in connection.execute("SELECT id, description FROM jobs WHERE description != ''")}
+    for job in jobs:
+        if job["id"] in texts:
+            job["preview"] = preview(texts[job["id"]])
     companies = {job["company"] for job in jobs}
     files = {name: entry["file"] for name, entry in logos.load_index().items() if entry.get("file") and name in companies}
     runs = [{"source": run["source"], "at": run["at"], "count": run["count"], "error": None} for run in listed["runs"] if run["source"] not in SKIP_SOURCES | {"gmail"}]

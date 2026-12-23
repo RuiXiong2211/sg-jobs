@@ -298,6 +298,16 @@ def test_publish_keeps_one_anonymous_commit(tmp_path, monkeypatch, separate, bra
     assert {".nojekyll", "index.html", "jobs.json"} <= set(on_branch("ls-tree", "--name-only", branch))
 
 
+def test_public_site_publishes_only_a_preview_of_each_description():
+    text = "About Acme\nWe are great.\nAbout the role\n" + "Build things with customers. " * 40
+    save("acme", [job(1, description=text), job(2, description="")])
+    found = {item["id"]: item for item in public_site.export()["jobs"]}
+    shown = found["acme:1"]["preview"]
+    assert shown.startswith("Build things") and shown.endswith("…") and len(shown) <= public_site.PREVIEW_LENGTH
+    assert public_site.preview(shown) == shown  # unchanged when a run on GitHub publishes it again
+    assert "preview" not in found["acme:2"]
+
+
 def test_seed_restores_what_the_site_listed(tmp_path, monkeypatch):
     import fetch
 

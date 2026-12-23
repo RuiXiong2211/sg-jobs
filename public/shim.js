@@ -36,7 +36,11 @@ window.PUBLIC = true;
       mine.jobs[body.id] = saved; write(mine);
       return reply({ ok: true });
     }
-    if (path.startsWith("/api/job?id=")) return reply({ description: "" });  // descriptions stay on the employer's site
+    if (path.startsWith("/api/job?id=")) {  // only a preview is published; the full description stays on the employer's site
+      const id = decodeURIComponent(path.slice("/api/job?id=".length));
+      const preview = (listings?.jobs.find(job => job.id === id) || mine.jobs[id]?.job)?.preview;
+      return reply({ description: preview ? preview + "\n\nThis is a preview. Open the posting for the full description." : "" });
+    }
     if (path === "/api/add" && body) {
       const url = String(body.url || "").trim();
       if (!/^https?:\/\//.test(url)) return reply({ error: "Enter a link starting with https://" }, 400);
