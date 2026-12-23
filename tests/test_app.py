@@ -362,3 +362,23 @@ def test_public_site_helps_search_engines_without_trusting_listings(tmp_path, mo
     assert "User-agent: Googlebot" in written("robots.txt") and "User-agent: *\nDisallow: /" in written("robots.txt")
     assert "Sitemap: https://example.github.io/sitemap.xml" in written("robots.txt")
     assert "<loc>https://example.github.io/</loc>" in written("sitemap.xml")
+
+
+def test_public_site_has_a_page_for_each_kind_of_job_with_enough_openings(tmp_path, monkeypatch):
+    monkeypatch.setattr(public_site, "load_profile", lambda: {"site_url": "https://example.github.io"})
+    monkeypatch.setattr(public_site.role_pages, "MIN_JOBS", 2)
+    paid = {"salary_min": 5000, "salary_max": 7000}
+    save("acme", [job(1, title="<b>Bold</b> Engineer", **paid), job(2), job(3, role="tax"), job(4, title="Engineer in Spain", region="restricted")])
+    public_site.build(tmp_path / "site")
+
+    def written(name):
+        return (tmp_path / "site" / name).read_text(encoding="utf-8")
+
+    page = written("software-engineer-jobs-singapore/index.html")
+    assert "<b>Bold" not in page and "&lt;b&gt;Bold" in page and "Engineer in Spain" not in page
+    assert "S$5,000 to S$7,000 a month" in page and "2 open roles from 1 employers" in page
+    assert '<link rel="canonical" href="https://example.github.io/software-engineer-jobs-singapore/">' in page
+    assert not (tmp_path / "site" / "tax-jobs-singapore").exists()  # one opening is too few
+    assert 'href="software-engineer-jobs-singapore/"' in written("index.html") and 'href="favicon.svg"' in written("index.html")
+    assert "https://example.github.io/software-engineer-jobs-singapore/</loc>" in written("sitemap.xml")
+    assert written("favicon.svg").startswith("<svg ")

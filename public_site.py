@@ -14,9 +14,11 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 import db
 import logos
+import role_pages
 import server
 from settings import load_profile
 
@@ -24,6 +26,7 @@ ROOT = Path(__file__).parent
 PUBLIC_FIELDS = ("id", "source", "company", "title", "url", "location", "region", "role", "level", "posted", "salary_min", "salary_max",
                  "agency", "team", "salary_from_mcf", "first_seen")
 SKIP_SOURCES = {"manual"}
+ICON = re.compile(r'<link rel="icon" href="data:image/svg\+xml,([^"]+)">')
 PREVIEW_LENGTH = 320
 ROLE_HEADING = re.compile(r"^(?:about the (?:role|job|position|opportunity)|the role|the opportunity|role overview|job description|"
                           r"what you(?:['’]ll| will) (?:do|be doing)|(?:key |job )?responsibilities)[ \t]*[:?]?[ \t]*$", re.IGNORECASE | re.MULTILINE)
@@ -70,18 +73,23 @@ def head_tags(profile: dict[str, Any]) -> str:
             '<meta name="twitter:card" content="summary">']
     if site:
         tags += [f'<link rel="canonical" href="{html.escape(site)}/">', f'<meta property="og:url" content="{html.escape(site)}/">']
+    if site:  # the name Google shows above the page's title
+        name = json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "SG Tech Jobs", "url": site + "/"})
+        tags.append('<script type="application/ld+json">' + name.replace("<", "\\u003c") + "</script>")
     if token := profile.get("google_verification"):  # from Google Search Console
         tags.append(f'<meta name="google-site-verification" content="{html.escape(str(token))}">')
     return "".join(tag + "\n" for tag in tags)
 
 
-def about(jobs: list[dict[str, Any]]) -> str:
+def about(jobs: list[dict[str, Any]], pages: list[tuple[str, str]]) -> str:
     """A short introduction and the latest jobs as plain HTML. Titles and companies come from other sites, so all of it is escaped."""
     listed = [job for job in jobs if job["region"] == "singapore" and job["url"].startswith(("https://", "http://"))]
     newest = sorted(listed, key=lambda job: job["posted"] or job["first_seen"], reverse=True)[:LATEST_ON_PAGE]
     items = "".join(f'<li><a href="{html.escape(job["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(job["title"])}</a>'
                     f' at {html.escape(job["company"])}</li>' for job in newest)
-    return (f'<footer class="about"><h2>Singapore tech and finance jobs</h2><p>{html.escape(SUMMARY)}</p>'
+    links = " · ".join(f'<a href="{folder}/">{html.escape(heading)}</a>' for folder, heading in pages)
+    browse = f"<nav><p>Browse: {links}</p></nav>" if links else ""
+    return (f'<footer class="about"><h2>Singapore tech and finance jobs</h2><p>{html.escape(SUMMARY)}</p>{browse}'
             f'<details><summary>Latest {len(newest)} jobs</summary><ul>{items}</ul></details></footer>')
 
 
@@ -91,9 +99,10 @@ def robots(site: str) -> str:
     return text + (f"\nSitemap: {site}/sitemap.xml\n" if site else "")
 
 
-def sitemap(site: str) -> str:
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            f"<url><loc>{html.escape(site)}/</loc><lastmod>{datetime.now(UTC).date().isoformat()}</lastmod></url></urlset>\n")
+def sitemap(site: str, pages: list[tuple[str, str]]) -> str:
+    today = datetime.now(UTC).date().isoformat()
+    urls = "".join(f"<url><loc>{html.escape(site)}/{folder}</loc><lastmod>{today}</lastmod></url>" for folder in ["", *(f"{name}/" for name, _ in pages)])
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
 
 
 def preview(description: str) -> str:
@@ -123,7 +132,7 @@ def export() -> dict[str, Any]:
     return {"jobs": jobs, "runs": runs, "tracked": listed["tracked"], "pay_target": 3000, "logo_files": files, "manual_sites": listed["manual_sites"]}
 
 
-def page(jobs: list[dict[str, Any]] | None = None) -> str:
+def page(jobs: list[dict[str, Any]] | None = None, pages: list[tuple[str, str]] | None = None) -> str:
     text = (ROOT / "index.html").read_text(encoding="utf-8")
     shim = (ROOT / "public" / "shim.js").read_text(encoding="utf-8")
     text = text.replace("<script>", "<script>\n" + shim + "\n", 1).replace("</style>", "#fetch { display:none; }\n" + ABOUT_STYLE + "</style>", 1)
@@ -133,7 +142,8 @@ def page(jobs: list[dict[str, Any]] | None = None) -> str:
         text = text.replace(old, new)
     profile = load_profile()  # your site's address and counter code are kept there, so this code doesn't name them
     text = text.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + head_tags(profile), 1)
-    text = text.replace("</main>", "</main>\n" + about(jobs or []), 1)
+    text = ICON.sub('<link rel="icon" type="image/svg+xml" href="favicon.svg">', text, count=1)  # a file, which search results can show
+    text = text.replace("</main>", "</main>\n" + about(jobs or [], pages or []), 1)
     if counter := profile.get("goatcounter"):
         tag = f'<script data-goatcounter="https://{counter}.goatcounter.com/count" async {COUNTER_SCRIPT}></script>'
         text = text.replace("</body>", tag + "\n</body>", 1)
@@ -147,11 +157,15 @@ def build(out: Path) -> dict[str, Any]:
     (out / "jobs.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     for file in set(data["logo_files"].values()):
         shutil.copy(logos.LOGOS / file, out / "logos" / file)
-    (out / "index.html").write_text(page(data["jobs"]), encoding="utf-8")
-    site = str(load_profile().get("site_url", "")).rstrip("/")
+    profile = load_profile()
+    site = str(profile.get("site_url", "")).rstrip("/")
+    pages = role_pages.build(out, data["jobs"], site, str(profile.get("goatcounter") or ""), COUNTER_SCRIPT)
+    (out / "index.html").write_text(page(data["jobs"], pages), encoding="utf-8")
+    if icon := ICON.search((ROOT / "index.html").read_text(encoding="utf-8")):
+        (out / "favicon.svg").write_text(unquote(icon[1]).replace("<svg ", "<svg width='48' height='48' ", 1), encoding="utf-8")  # search results need a size
     (out / "robots.txt").write_text(robots(site), encoding="utf-8")
     if site:
-        (out / "sitemap.xml").write_text(sitemap(site), encoding="utf-8")
+        (out / "sitemap.xml").write_text(sitemap(site, pages), encoding="utf-8")
     return data
 
 
