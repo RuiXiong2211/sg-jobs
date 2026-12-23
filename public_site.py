@@ -15,6 +15,7 @@ from typing import Any
 
 import logos
 import server
+from settings import load_profile
 
 ROOT = Path(__file__).parent
 PUBLIC_FIELDS = ("id", "source", "company", "title", "url", "location", "region", "role", "level", "posted", "salary_min", "salary_max",
@@ -57,6 +58,9 @@ def page() -> str:
         if old not in text:
             raise ValueError(f"index.html changed, update SWAPS: {old[:60]}")
         text = text.replace(old, new)
+    if counter := load_profile().get("goatcounter"):  # your GoatCounter site code, kept in your profile so this code doesn't name it
+        tag = f'<script data-goatcounter="https://{counter}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+        text = text.replace("</body>", tag + "\n</body>", 1)
     return text
 
 

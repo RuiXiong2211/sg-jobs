@@ -314,3 +314,10 @@ def test_seed_restores_what_the_site_listed(tmp_path, monkeypatch):
     assert fetch.too_soon("levels", 20)
     with pytest.raises(ValueError, match="only fills an empty one"):
         seed.seed(before)
+
+
+def test_public_site_counts_visits_only_when_set_up(monkeypatch):
+    monkeypatch.setattr(public_site, "load_profile", dict)
+    assert "goatcounter" not in public_site.page()
+    monkeypatch.setattr(public_site, "load_profile", lambda: {"goatcounter": "example"})
+    assert 'data-goatcounter="https://example.goatcounter.com/count"' in public_site.page()
