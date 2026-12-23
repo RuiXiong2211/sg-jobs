@@ -10,7 +10,8 @@ https://github.com/user-attachments/assets/f71b292f-f7dc-40ea-91be-fcd92fde534c
 
 ## What it does
 
-- **Reads jobs from the source.** It reads companies' own hiring systems (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Workday and others), MyCareersFuture, Hacker News' monthly "Who is hiring?" thread and Levels.fyi's job listings, then keeps the tech roles in Singapore, remote, or open to APAC.
+- **Reads jobs from the source.** It reads companies' own hiring systems (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Workday and others), MyCareersFuture, Hacker News' monthly "Who is hiring?" thread and Levels.fyi's job listings, then keeps the tech and finance roles in Singapore, remote, or open to APAC.
+- **Tech or finance.** A switch at the top flips between tech jobs and finance jobs (FP&A and business finance, analysis, accounting, treasury, audit and risk, tax, investment and banking, finance systems). Tick single roles under Role.
 - **Filters and sorting.** Search, pay, location, role, level and posting-date filters in a sidebar, with any you change shown as chips. Sort by newest or highest pay. Every job links to the company's pay data on Levels.fyi.
 - **Tracks your applications.** Shortlist jobs, keep notes, and track them under **My applications**. With Gmail connected, emails about your applications are suggested as status updates.
 - **Lists the sites it can't read.** The **Other job sites** tab links to sites whose rules don't allow automated reading, such as LinkedIn and Careers@Gov, so you can check them yourself. Add any job you find there with **Add a job link**.

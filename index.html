@@ -38,6 +38,13 @@ header { position:sticky; top:0; z-index:30; background:var(--panel); border-bot
 .brand { display:flex; align-items:center; gap:9px; font-size:16px; font-weight:700; letter-spacing:-.01em; margin:0; white-space:nowrap; }
 .brand svg { width:26px; height:26px; flex:none; }
 nav { display:flex; align-self:stretch; gap:4px; }
+.track { display:flex; width:fit-content; gap:4px; padding:4px; margin-bottom:16px; background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+.track button { border-color:transparent; background:transparent; color:var(--soft); min-height:34px; padding:0 16px; }
+.track button:hover { color:var(--ink); background:var(--raised); border-color:transparent; }
+.track button[aria-pressed=true] { background:var(--tint); color:var(--accent); font-weight:600; }
+.track .count { font-weight:500; }
+.subhead { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); margin:6px 0 2px; }
+.subhead:first-of-type { margin-top:0; }
 nav button { border:0; border-radius:0; background:none; min-height:0; padding:0 10px; color:var(--soft); font-weight:500; border-bottom:2px solid transparent; margin-bottom:-1px; }
 nav button:hover { background:none; color:var(--ink); } nav button[aria-current=true] { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }
 .tab-short { display:none; }
@@ -178,8 +185,8 @@ dialog form { display:grid; gap:14px; } dialog h2 { font-size:18px; } dialog lab
     <label class="field"><span>Company</span><select id="company"></select></label>
     <details class="group" id="payDrop" open><summary><span>Monthly pay</span><span class="val" id="paySummary"></span></summary>
       <div class="body">
-        <div class="pay"><input type="number" id="payNumber" min="8000" max="40000" step="100" aria-label="Monthly pay in SGD"><span class="soft" id="payYear"></span></div>
-        <input type="range" id="payRange" min="8000" max="30000" step="500" aria-label="Monthly pay slider">
+        <div class="pay"><input type="number" id="payNumber" min="3000" max="40000" step="100" aria-label="Monthly pay in SGD"><span class="soft" id="payYear"></span></div>
+        <input type="range" id="payRange" min="3000" max="30000" step="500" aria-label="Monthly pay slider">
         <select id="payBasis" aria-label="How to compare pay"><option value="max">Range reaches this</option><option value="min">Range starts at this</option></select>
         <label class="check"><input type="checkbox" id="unlisted">Include jobs with no pay listed</label>
       </div>
@@ -211,18 +218,26 @@ dialog form { display:grid; gap:14px; } dialog h2 { font-size:18px; } dialog lab
 <script>
 const LABELS = {
   region: { singapore: "Singapore", global: "Remote, global or APAC", restricted: "Remote, tied to a country" },
-  role: { software: "Software and backend", ai: "AI and machine learning", fde: "Forward deployed", architect: "Solutions architect", other: "Other tech (data, security, mobile…)" },
+  role: { software: "Software and backend", ai: "AI and machine learning", fde: "Forward deployed", architect: "Solutions architect", other: "Other tech (data, security, mobile…)",
+    fpa: "Business finance and FP&A", analysis: "Financial analysis and strategy", accounting: "Accounting and reporting", general: "Finance managers and generalists",
+    treasury: "Treasury", risk: "Audit, risk and compliance", tax: "Tax", investment: "Investment and banking", finsys: "Finance systems" },
   level: { mid: "Mid", senior: "Senior", lead: "Lead, staff, principal", manager: "Manager", junior: "Intern, graduate, junior" },
   status: { new: "New", shortlisted: "Shortlisted", ready: "Ready to confirm", applied: "Applied", rejected: "Rejected", hidden: "Hidden" },
   mail: { rejected: "Rejection", offer: "Offer", interview: "Interview or next step", applied: "Application received", update: "Update" },
 };
 const SHORT = {  // for the filter summaries and chips, where space is tight
   region: { singapore: "Singapore", global: "Remote (global/APAC)", restricted: "Remote (one country)" },
-  role: { software: "Software", ai: "AI/ML", fde: "Forward deployed", architect: "Architect", other: "Other tech" },
+  role: { software: "Software", ai: "AI/ML", fde: "Forward deployed", architect: "Architect", other: "Other tech",
+    fpa: "FP&A", analysis: "Analysis", accounting: "Accounting", general: "General finance", treasury: "Treasury", risk: "Audit/risk", tax: "Tax", investment: "Investment", finsys: "Finance systems" },
   level: { mid: "Mid", senior: "Senior", lead: "Lead/staff", manager: "Manager", junior: "Junior" },
 };
+const TRACKS = { tech: ["software", "ai", "fde", "architect", "other"], finance: ["fpa", "analysis", "accounting", "general", "treasury", "risk", "tax", "investment", "finsys"] };
+const TRACK_NAMES = { tech: "Tech", finance: "Finance" };
+const PRESETS = { tech: ["software", "ai", "fde", "architect"], finance: TRACKS.finance };  // what the Tech and Finance buttons tick
+const trackOf = roles => Object.keys(TRACKS).find(key => roles.length && roles.every(role => TRACKS[key].includes(role))) || null;
+const ANY_PAY = 3000;  // the bottom of the pay filter, meaning any pay
 const DEFAULTS = { search: "", pay: null, payBasis: "max", unlisted: true, company: "", source: "all", posted: 0, region: ["singapore", "global"],
-  role: ["software", "ai", "fde", "architect"], level: ["mid", "senior"], noAgency: false, sort: "newest" };
+  role: PRESETS.tech, level: ["mid", "senior"], noAgency: false, sort: "newest" };
 const TABS = { jobs: "Jobs", mine: "My applications", companies: "Companies", sites: "Other job sites" };
 const TABS_SHORT = { jobs: "Jobs", mine: "Applications", companies: "Companies", sites: "Sites" };  // phones
 const SOURCE_NAMES = { mcf: "MyCareersFuture", hn: "Hacker News", levels: "Levels.fyi" };
@@ -306,10 +321,14 @@ function hideToast() { clearTimeout(toastTimer); $("toast").hidden = true; }
 // Filters
 const same = (a, b) => JSON.stringify(Array.isArray(a) ? [...a].sort() : a) === JSON.stringify(Array.isArray(b) ? [...b].sort() : b);
 const FILTER_KEYS = ["search", "company", "pay", "payBasis", "unlisted", "source", "posted", "noAgency", "region", "role", "level"];
-const changedKeys = () => FILTER_KEYS.filter(key => !same(filters[key], DEFAULTS[key]));
+// Picking Tech or Finance isn't a filter change: the role filter's starting point is that track's preset.
+const baseRole = () => PRESETS[trackOf(filters.role) || "tech"];
+const base = name => name === "role" ? baseRole() : DEFAULTS[name];
+const differs = (name, other = base(name)) => !same(filters[name], other);
+const changedKeys = () => FILTER_KEYS.filter(key => differs(key));
 function payMatches(job, f) {
   if (!job.salary_max) return f.unlisted;
-  if (f.pay <= 8000) return true;
+  if (f.pay <= ANY_PAY) return true;
   return (f.payBasis === "max" ? job.salary_max : job.salary_min) >= f.pay;
 }
 function matches(job, f = filters) {
@@ -333,19 +352,22 @@ const every = name => Object.keys(LABELS[name]);
 function listText(name, values) {
   if (values.length === every(name).length) return "All";
   if (!values.length) return "None";
+  const track = name === "role" && trackOf(values), missing = track ? TRACKS[track].filter(value => !values.includes(value)) : [];
+  if (track && !missing.length) return `All ${TRACK_NAMES[track].toLowerCase()}`;
+  if (track && missing.length <= 2 && values.length > 2) return `${TRACK_NAMES[track]} except ${missing.map(value => SHORT.role[value]).join(", ")}`;
   const names = every(name).filter(value => values.includes(value)).map(value => SHORT[name][value]);
   return names.length <= 2 ? names.join(", ") : `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
 }
-const payText = f => f.pay > 8000 ? `${money(f.pay)}+` : "Any";
+const payText = f => f.pay > ANY_PAY ? `${money(f.pay)}+` : "Any";
 // Ways to widen the search, each with how many jobs it would show. Used when nothing matches.
 function widenings() {
   const options = [
-    ["search", "Clear the search", { search: "" }], ["company", "Show all companies", { company: "" }], ["pay", "Any pay", { pay: 8000, unlisted: true }],
+    ["search", "Clear the search", { search: "" }], ["company", "Show all companies", { company: "" }], ["pay", "Any pay", { pay: ANY_PAY, unlisted: true }],
     ["posted", "Any posting date", { posted: 0 }], ["source", "All sources", { source: "all" }], ["noAgency", "Include agencies", { noAgency: false }],
     ...Object.keys(GROUPS).map(name => [name, `Any ${GROUPS[name].toLowerCase()}`, { [name]: every(name) }]),
   ];
   const jobs = openJobs();
-  return options.filter(([key, , change]) => !same(filters[key], change[key]))
+  return options.filter(([key, , change]) => differs(key, change[key]))
     .map(([, label, change]) => ({ label, change, count: jobs.filter(job => matches(job, { ...filters, ...change })).length }))
     .filter(option => option.count).sort((a, b) => b.count - a.count).slice(0, 3);
 }
@@ -552,12 +574,20 @@ function fetchStatus(progress) {
   if (left.length && left.length <= 3) return `Fetching ${left.map(sourceName).join(", ")} (${progress.done} of ${progress.total})`;
   return `Fetching ${progress.done} of ${progress.total} sources`;
 }
+function trackSwitch() {
+  return el("div", { className: "track", role: "group", ariaLabel: "Kind of job" }, ...Object.entries(TRACK_NAMES).map(([key, label]) => {
+    const count = openJobs().filter(job => matches(job, { ...filters, role: PRESETS[key] })).length;
+    return el("button", { ariaPressed: String(trackOf(filters.role) === key), title: `Show ${label.toLowerCase()} roles. Pick single roles under Role in the filters.`,
+      onclick: () => { filters.role = PRESETS[key]; syncFilters(); changed(); } },
+      label, el("span", { className: "count", textContent: count.toLocaleString() }));
+  }));
+}
 function emptyJobs() {
   if (!data.jobs.length) return el("div", { className: "empty" },
     el("p", {}, el("strong", { textContent: "No jobs yet. " }), data.fetching ? "The first fetch is running and takes a few minutes. Jobs appear here when it's done."
       : "Click Fetch now at the top to get them. The first fetch takes a few minutes."));
   const options = widenings();
-  const wide = { ...DEFAULTS, pay: 8000, region: every("region"), role: every("role"), level: every("level"), search: filters.search };
+  const wide = { ...DEFAULTS, pay: ANY_PAY, region: every("region"), role: every("role"), level: every("level"), search: filters.search };
   const searchAlone = filters.search && !openJobs().some(job => matches(job, wide));
   return el("div", { className: "empty" },
     el("p", {}, el("strong", { textContent: "No jobs match. " }), searchAlone ? `No job title or company contains “${filters.search}”.` : options.length ? "Try one of these:" : ""),
@@ -577,7 +607,7 @@ const VIEWS = {
       el("span", {}, el("b", { textContent: companies.toLocaleString() }), companies === 1 ? " company" : " companies"),
       el("span", {}, el("b", { textContent: paid.length.toLocaleString() }), " list their pay"),
       mid ? el("span", { title: "Median of the midpoints of the listed pay ranges" }, "Median ", el("b", { className: "num", textContent: money(mid) }), ` a month (${thousands(mid * 12)} a year)`) : null);
-    return [...failures(), el("div", { className: "summary" }, back,
+    return [...failures(), trackSwitch(), el("div", { className: "summary" }, back,
       el("div", {}, el("h2", { textContent: `${jobs.length.toLocaleString()} jobs${filters.company ? ` at ${filters.company}` : ""}` }), jobs.length ? stats : null),
       el("span", { className: "grow" }), jobs.length ? sort : null),
       ...(jobs.length ? pagedList(jobs) : [emptyJobs()])];
@@ -611,8 +641,8 @@ const VIEWS = {
   },
   companies() {
     const jobs = openJobs(), matching = new Map(countBy(jobs.filter(job => matches({ ...job, company: filters.company || job.company })), job => job.company));
-    const all = new Map(countBy(jobs, job => job.company)), runs = new Map(data.runs.map(run => [run.source, run]));
-    const names = [...new Set([...Object.keys(data.tracked), ...all.keys()])].filter(name => name !== "GovTech");
+    const track = trackOf(filters.role), all = new Map(countBy(jobs.filter(job => !track || TRACKS[track].includes(job.role)), job => job.company)), runs = new Map(data.runs.map(run => [run.source, run]));
+    const names = [...new Set([...Object.keys(data.tracked), ...all.keys()])];
     const pick = name => el("button", { className: "company-pick", onclick: () => go("jobs", { company: name, from: "companies" }) }, logo(name, true), name);
     const row = name => [pick(name), matching.get(name) || 0, all.get(name) || 0, outLink(levelsUrl(name), "Salaries", "link")];
     const order = (a, b) => (matching.get(b) || 0) - (matching.get(a) || 0) || (all.get(b) || 0) - (all.get(a) || 0) || a.localeCompare(b);
@@ -622,14 +652,15 @@ const VIEWS = {
       return !run ? el("span", { className: "soft", textContent: "Not fetched yet" }) : run.error ? el("span", { className: "tag warn", title: run.error, textContent: "Couldn't refresh, showing earlier jobs" })
         : el("span", { className: "soft", textContent: `Updated ${ago(run.at).toLowerCase()}` });
     };
+    const allName = track ? `All ${TRACK_NAMES[track].toLowerCase()}` : "All jobs";
     const summary = `pay ${payText(filters)}; ${listText("region", filters.region)}; ${listText("role", filters.role)}; ${listText("level", filters.level)}`;
     return [el("div", { className: "page-head" }, el("div", { className: "grow" }, el("h2", { style: "font-size:20px", textContent: "Companies" }),
-      el("p", { className: "soft", textContent: `Choose a company to see its jobs. “Match” counts jobs that pass your Jobs filters (${summary}). “All tech” ignores them.` })),
-      el("button", { textContent: "Change filters", onclick: () => go("jobs") })),
+      el("p", { className: "soft", textContent: `Choose a company to see its jobs. “Match” counts jobs that pass your Jobs filters (${summary}). “${allName}” ignores them.` })),
+      el("button", { textContent: "Change filters", onclick: () => go("jobs") })), trackSwitch(),
       el("h2", { className: "section" }, "Company careers sites", el("span", { className: "count", textContent: direct.length })),
-      table(["Company", "Match", "All tech", "levels.fyi", "Status"], direct.map(name => [...row(name), state(name)])),
+      table(["Company", "Match", allName, "levels.fyi", "Status"], direct.map(name => [...row(name), state(name)])),
       el("h2", { className: "section", style: "margin-top:28px" }, "Other employers on MyCareersFuture", el("span", { className: "count", textContent: others.length })),
-      table(["Company", "Match", "All tech", "levels.fyi"], others.map(row))];
+      table(["Company", "Match", allName, "levels.fyi"], others.map(row))];
   },
   sites() {
     const open = site => web(site.url) ? outLink(site.url, "Open site", "btn") : el("span", { className: "soft", textContent: "No link" });
@@ -682,7 +713,7 @@ function failures() {
     el("button", { className: "quiet", textContent: "×", ariaLabel: "Dismiss", title: "Dismiss until something else fails", onclick: () => { localStorage.setItem("dismissedFailures", key); render(); } }))];
 }
 function changed() { localStorage.setItem("filters", JSON.stringify(filters)); shown = PAGE; render(); }
-function resetFilters() { filters = { ...DEFAULTS, sort: filters.sort }; syncFilters(); changed(); toast("Filters are back to your defaults."); }
+function resetFilters() { filters = { ...DEFAULTS, sort: filters.sort, role: baseRole() }; syncFilters(); changed(); toast("Filters are back to your defaults."); }
 
 // Tabs and company picks go into the browser history, so Back returns to where you were, scrolled to the same place.
 history.scrollRestoration = "manual";
@@ -707,7 +738,7 @@ function filterBar() {
   for (const name of Object.keys(GROUPS)) {
     $(`${name}Summary`).textContent = listText(name, filters[name]);
     $(`${name}Summary`).title = every(name).filter(value => filters[name].includes(value)).map(value => LABELS[name][value]).join(", ");
-    $(`${name}Drop`).classList.toggle("on", !same(filters[name], DEFAULTS[name]));
+    $(`${name}Drop`).classList.toggle("on", differs(name));
   }
   $("paySummary").textContent = payText(filters);
   $("payDrop").classList.toggle("on", !same(filters.pay, DEFAULTS.pay) || !filters.unlisted || filters.payBasis !== "max");
@@ -720,29 +751,28 @@ function filterBar() {
   // Chips list only what differs from the defaults. The sidebar always shows the full state.
   const chip = (text, reset) => el("button", { className: "chip", ariaLabel: `Undo filter: ${text}`, title: "Back to the default",
     onclick: () => { reset(); syncFilters(); changed(); } }, text, el("span", { textContent: "×", ariaHidden: "true" }));
-  const back = (...keys) => () => { for (const key of keys) filters[key] = DEFAULTS[key]; };
+  const back = (...keys) => () => { for (const key of keys) filters[key] = base(key); };
   const chips = [];
   if (filters.company) chips.push(chip(`Company: ${filters.company}`, back("company")));
   if (filters.search) chips.push(chip(`Search: “${filters.search}”`, back("search")));
-  if (!same(filters.pay, DEFAULTS.pay) || filters.payBasis !== "max") chips.push(chip(filters.pay > 8000 ? `Pay ${filters.payBasis === "max" ? "reaches" : "starts at"} ${money(filters.pay)}` : "Any pay", back("pay", "payBasis")));
+  if (!same(filters.pay, DEFAULTS.pay) || filters.payBasis !== "max") chips.push(chip(filters.pay > ANY_PAY ? `Pay ${filters.payBasis === "max" ? "reaches" : "starts at"} ${money(filters.pay)}` : "Any pay", back("pay", "payBasis")));
   if (!filters.unlisted) chips.push(chip("Pay listed only", back("unlisted")));
   if (filters.posted) chips.push(chip(`Posted: ${$("posted").selectedOptions[0]?.textContent.toLowerCase() || "recent"}`, back("posted")));
   if (filters.source !== "all") chips.push(chip(`Source: ${$("source").selectedOptions[0].textContent}`, back("source")));
   if (filters.noAgency) chips.push(chip("No agencies", back("noAgency")));
-  for (const name of Object.keys(GROUPS)) if (!same(filters[name], DEFAULTS[name])) {
-    const names = every(name).filter(value => filters[name].includes(value)).map(value => SHORT[name][value]);
-    chips.push(chip(`${GROUPS[name]}: ${names.join(", ") || "None"}`, back(name)));
+  for (const name of Object.keys(GROUPS)) if (differs(name)) {
+    chips.push(chip(`${GROUPS[name]}: ${listText(name, filters[name])}`, back(name)));
   }
   $("chips").replaceChildren(...chips);
 }
 
 function setPay(value) {
-  filters.pay = Math.max(8000, Number(value) || 8000);
+  filters.pay = Math.max(ANY_PAY, Number(value) || ANY_PAY);
   syncPay(); changed();
 }
 function syncPay() {
   $("payNumber").value = filters.pay; $("payRange").value = filters.pay;
-  $("payYear").textContent = filters.pay <= 8000 ? "Any pay" : `${thousands(filters.pay * 12)} a year`;
+  $("payYear").textContent = filters.pay <= ANY_PAY ? "Any pay" : `${thousands(filters.pay * 12)} a year`;
 }
 function syncFilters() {
   syncPay();
@@ -753,8 +783,10 @@ function syncFilters() {
   $("company").replaceChildren(el("option", { value: "", textContent: "All companies" }), ...names.map(name => el("option", { value: name, textContent: name })));
   $("company").value = filters.company;
   for (const name of Object.keys(GROUPS)) {
-    const boxes = Object.entries(LABELS[name]).map(([value, label]) => el("label", { className: "check" }, el("input", { type: "checkbox", checked: filters[name].includes(value),
-      onchange: event => { filters[name] = event.target.checked ? [...filters[name], value] : filters[name].filter(item => item !== value); changed(); } }), label));
+    const box = value => el("label", { className: "check" }, el("input", { type: "checkbox", checked: filters[name].includes(value),
+      onchange: event => { filters[name] = event.target.checked ? [...filters[name], value] : filters[name].filter(item => item !== value); changed(); } }), LABELS[name][value]);
+    const boxes = name === "role" ? Object.entries(TRACKS).flatMap(([key, roles]) => [el("div", { className: "subhead", textContent: TRACK_NAMES[key] }), ...roles.map(box)])
+      : every(name).map(box);
     $(name).replaceChildren($(name).querySelector("legend"), ...boxes);
   }
 }

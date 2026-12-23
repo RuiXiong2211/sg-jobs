@@ -455,18 +455,22 @@ def meta(_: Fx) -> list[Job]:
 
 
 def mycareersfuture(config: dict) -> list[Job]:
-    def search(term: str) -> list[Job | None]:
+    """Tech searches use mcf_min_monthly; finance pay starts lower, so its searches have their own floor."""
+    searches = [(term, config["mcf_min_monthly"]) for term in config["mcf_searches"]]
+    searches += [(term, config.get("mcf_finance_min_monthly", config["mcf_min_monthly"])) for term in config.get("mcf_finance_searches", [])]
+
+    def search(term: str, floor: int) -> list[Job | None]:
         found: list[Job | None] = []
         for page in range(MAX_PAGES):
             data = get_json(f"https://api.mycareersfuture.gov.sg/v2/search?limit=100&page={page}",
-                            {"search": term, "salary": config["mcf_min_monthly"], "sortBy": ["new_posting_date"]})
+                            {"search": term, "salary": floor, "sortBy": ["new_posting_date"]})
             found += [parse_mcf(item, config) for item in data["results"]]
             if (page + 1) * 100 >= data["total"] or not data["results"]:
                 break
         return found
 
     with ThreadPoolExecutor(3) as pool:
-        return kept([job for jobs in pool.map(search, config["mcf_searches"]) for job in jobs])
+        return kept([job for jobs in pool.map(lambda pair: search(*pair), searches) for job in jobs])
 
 
 def parse_mcf(item: dict, config: dict) -> Job | None:

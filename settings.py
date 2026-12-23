@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).parent
-ANY_PAY = 8000
+ANY_PAY = 3000  # the bottom of the page's pay filter, meaning any pay
 
 
 def load_profile() -> dict[str, Any]:

@@ -67,6 +67,11 @@
     "solutions architect", "solutions engineer", "forward deployed engineer", "platform engineer", "python developer", "java developer"
   ],
   "mcf_min_monthly": 8000,
+  "mcf_finance_searches": [
+    "financial analyst", "finance business partner", "FP&A", "financial planning", "business finance", "accountant", "financial controller",
+    "finance manager", "treasury", "tax", "internal audit", "risk management", "compliance", "investment analyst", "finance systems"
+  ],
+  "mcf_finance_min_monthly": 4000,
   "levels_searches": ["software engineer", "backend engineer", "machine learning engineer", "AI engineer", "forward deployed engineer", "solutions architect"],
   "levels_pages": 2,
   "levels_every_hours": 20,

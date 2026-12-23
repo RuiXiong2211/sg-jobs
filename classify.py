@@ -16,11 +16,39 @@ ROLES = [
     ("software", re.compile(r"\b(software|back[- ]?end|full[- ]?stack|platform engineer|developer|technical staff|"
                             r"(product|python|java|golang|api|integration|applications?) engineer)", re.IGNORECASE)),
 ]
+# Finance roles, checked after the tech ones, in this order: the first group that matches wins.
+NOT_FINANCE = re.compile(
+    r"\b(financial (consultant|advis[eo]rs?|planner|services (consultant|manager|director))|insurance (agent|advis[eo]r)|wealth planner|"
+    r"sales(?!\s+(finance|accounting|accountant|controller|tax))|account (executive|manager|director)|business development|product (manager|owner|lead)|vp of product|head of product|customs|trade compliance|ehs|hse|safety|quality|clinical|"
+    r"pharmac\w*|nurs\w+|medical|teacher|tutor|security (guard|officer)|"
+    r"engineer(ing)?|developer|scientist|architect|designer)\b", re.IGNORECASE)
+FINANCE = [
+    ("tax", re.compile(r"\btax(ation|es)?\b|transfer pricing|\bgst\b", re.IGNORECASE)),
+    ("treasury", re.compile(r"\btreasury|cash management|\bliquidity (management|analyst|manager)", re.IGNORECASE)),
+    ("risk", re.compile(r"\baudit(or|ors|ing)?\b|internal controls?|\bsox\b|compliance|\baml\b|\bkyc\b|anti[- ]money|financial crime|\bfraud\b|sanctions|"
+                        r"\b(credit|market|operational|liquidity|model|enterprise|financial|counterparty|investment|regulatory|technology|third[- ]party) risk|"
+                        r"\brisk (analyst|manager|management|officer|associate|specialist|lead|director|control|governance|and control)", re.IGNORECASE)),
+    ("fpa", re.compile(r"\bfp\s?&\s?a\b|\bfpa\b|financial planning|business finance|finance business partner|business partner(ing)?,? finance|"
+                       r"commercial finance|strategic finance|\bbudget(ing)?\b|management reporting", re.IGNORECASE)),
+    ("accounting", re.compile(r"accountant|accounting|accounts? (payable|receivable)|accounts (executive|assistant|officer|clerk)|\bap\b|\bar\b|"
+                              r"financial (reporting|control|accounting|statements?)|\bcontroller\b|bookkeep\w*|general ledger|\bgl\b|consolidation|\bifrs\b|"
+                              r"reconciliation|regulatory reporting|product control|fund (administration|operations)", re.IGNORECASE)),
+    ("investment", re.compile(r"\binvest(ment|ments|or relations)\b|\bbank(er|ers|ing)\b|equity research|private (equity|credit|markets?)|venture|"
+                              r"\bm\s?&\s?a\b|mergers|corporate finance|capital markets|\b(dcm|ecm)\b|portfolio (manager|management|analyst)|"
+                              r"asset management|wealth|relationship manager|credit (analyst|officer|manager|underwrit\w*)|underwrit\w*|\btrader\b|"
+                              r"\btrading (analyst|associate|assistant)|fixed income|equities|derivatives|structured products|securities", re.IGNORECASE)),
+    ("analysis", re.compile(r"financ(e|ial) analys[ti]s?|financial analysis|valuations?|corporate (development|strategy)|pricing (analyst|manager|strategy)",
+                            re.IGNORECASE)),
+    ("finsys", re.compile(r"\bfinanc(e|ial) (systems?|technology|transformation|data)\b|\berp\b|\bsap (fi|fico|s/?4\w*)\b|oracle (financials|fusion|ebs)|"
+                          r"netsuite|workday financials|\bepm\b|anaplan|hyperion|onestream|blackline", re.IGNORECASE)),
+    ("general", re.compile(r"\bfinanc(e|ial) (manager|executive|officer|assistant|associate|specialist|lead|director|operations)\b|"
+                           r"head of finance|\bcfo\b|chief financial officer|\b(vp|vice president|director),? (of )?finance\b|^finance\b", re.IGNORECASE)),
+]
 LEVELS = [
     ("junior", re.compile(r"\b(intern(ship)?|new grad\w*|graduate|apprentice|trainee|junior|fresh)\b", re.IGNORECASE)),
-    ("manager", re.compile(r"\b(manager|director|head|chief|cto)\b", re.IGNORECASE)),
+    ("manager", re.compile(r"(?<!assistant )\b(manager|director|head|chief|cto|cfo)\b", re.IGNORECASE)),
     ("lead", re.compile(r"\b(staff|principal|lead|distinguished|fellow)\b", re.IGNORECASE)),
-    ("senior", re.compile(r"\b(senior|sr|snr|a?vp|iii)\b", re.IGNORECASE)),
+    ("senior", re.compile(r"\b(senior|sr|snr|a?vp|vice president|iii)\b", re.IGNORECASE)),
 ]
 TECHNICAL_STAFF = re.compile(r"members? of (the )?technical staff", re.IGNORECASE)
 GLOBAL = re.compile(
@@ -39,9 +67,14 @@ SALARY_PATTERNS = [
 
 
 def role_of(title: str) -> str | None:
-    if NOT_TECH.search(title):
+    """The tech or finance role group a job title belongs to, or None for anything else."""
+    if not NOT_TECH.search(title):
+        role = next((name for name, pattern in ROLES if pattern.search(title)), None)
+        if role:
+            return role
+    if NOT_FINANCE.search(title):
         return None
-    return next((name for name, pattern in ROLES if pattern.search(title)), None)
+    return next((name for name, pattern in FINANCE if pattern.search(title)), None)
 
 
 def level_of(title: str) -> str:

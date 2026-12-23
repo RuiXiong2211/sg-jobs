@@ -10,6 +10,10 @@ FX = {"SGD": 1.0, "USD": 0.75}
     ("Applied AI Engineer", "ai"), ("Applied AI Architect,Cybersecurity", "architect"), ("Sr. Solutions Architect", "architect"),
     ("Member of Technical Staff", "software"), ("Field Engineer, Commercial - Singapore", "architect"), ("Site Reliability Engineer", "other"), ("Backend Engineer - Model Training Infra", "software"),
     ("Product Manufacturing Engineer", None), ("Lakebase Sales Specialist", None), ("Senior Product Manager", None), ("Data Center Engineer", None),
+    ("Finance Business Partner", "fpa"), ("Assistant Manager, Financial Planning & Analysis", "fpa"), ("Senior Financial Analyst", "analysis"),
+    ("Accounts Payable Executive", "accounting"), ("Finance Manager", "general"), ("Tax Manager", "tax"), ("Credit Risk Analyst", "risk"),
+    ("Vice President, Corporate Banking", "investment"), ("SAP FICO Consultant", "finsys"), ("Senior Software Engineer, Finance Systems", "software"),
+    ("Financial Services Consultant", None), ("Quality Auditor", None),
 ])
 def test_role(title, role):
     assert role_of(title) == role
@@ -17,7 +21,7 @@ def test_role(title, role):
 
 @pytest.mark.parametrize(("title", "level"), [
     ("Software Engineer", "mid"), ("Member of Technical Staff", "mid"), ("Sr. Solutions Engineer", "senior"), ("Staff Software Engineer, Data", "lead"),
-    ("Senior Engineering Manager", "manager"), ("Software Engineering Intern (Summer 2027)", "junior"), ("Internal Tools Engineer", "mid"),
+    ("Senior Engineering Manager", "manager"), ("Assistant Manager, Finance", "mid"), ("Vice President, Treasury", "senior"), ("Software Engineering Intern (Summer 2027)", "junior"), ("Internal Tools Engineer", "mid"),
 ])
 def test_level(title, level):
     assert level_of(title) == level
