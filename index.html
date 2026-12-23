@@ -5,15 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SG tech jobs</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23047857'/%3E%3Cpath d='M8 12h16v12H8zM13 12V8h6v4' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<script id="theme-setup">
+// Before anything is drawn, so a saved choice never flashes the other mode. With none saved, the device decides.
+try { const saved = localStorage.getItem("theme"); if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved; } catch {}
+</script>
 <style>
 :root { color-scheme: light dark;
-  --bg:#f6f7f9; --panel:#fff; --raised:#fafbfc; --ink:#111827; --soft:#6b7280; --line:#e5e7eb; --line-strong:#d1d5db;
-  --accent:#047857; --accent-hover:#065f46; --accent-ink:#fff; --tint:#ecfdf5; --pay:#047857;
-  --warn:#92400e; --warn-bg:#fffbeb; --picked-bg:#d1fae5; --picked-ink:#065f46; --shadow:0 1px 2px #1018280d, 0 1px 3px #1018281a; }
-@media (prefers-color-scheme: dark) { :root {
-  --bg:#0b0f14; --panel:#121820; --raised:#161d27; --ink:#e5e7eb; --soft:#9ca3af; --line:#1f2937; --line-strong:#374151;
-  --accent:#34d399; --accent-hover:#6ee7b7; --accent-ink:#04261a; --tint:#0f2a20; --pay:#34d399;
-  --warn:#fbbf24; --warn-bg:#2a1f07; --picked-bg:#123b2c; --picked-ink:#86efac; --shadow:0 1px 2px #0006; } }
+  --bg:light-dark(#f6f7f9, #0b0f14); --panel:light-dark(#fff, #121820); --raised:light-dark(#fafbfc, #161d27); --ink:light-dark(#111827, #e5e7eb);
+  --soft:light-dark(#6b7280, #9ca3af); --line:light-dark(#e5e7eb, #1f2937); --line-strong:light-dark(#d1d5db, #374151);
+  --accent:light-dark(#047857, #34d399); --accent-hover:light-dark(#065f46, #6ee7b7); --accent-ink:light-dark(#fff, #04261a);
+  --tint:light-dark(#ecfdf5, #0f2a20); --pay:light-dark(#047857, #34d399); --warn:light-dark(#92400e, #fbbf24); --warn-bg:light-dark(#fffbeb, #2a1f07);
+  --picked-bg:light-dark(#d1fae5, #123b2c); --picked-ink:light-dark(#065f46, #86efac);
+  --shadow:0 1px 2px light-dark(#1018280d, #0006), 0 1px 3px light-dark(#1018281a, #0000); }
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+#theme { width:34px; padding:0; flex:none; } #theme svg { width:18px; height:18px; }
 * { box-sizing:border-box; } [hidden] { display:none !important; }
 body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-font-smoothing:antialiased; }
 a { color:inherit; } :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -92,10 +97,10 @@ h2 { font-size:16px; margin:0; } h2.section { margin:12px 0 -4px; display:flex; 
 .job:first-child { border-top:0; } .job:hover { background:var(--raised); }
 .job.chosen { box-shadow:inset 3px 0 0 var(--accent); }
 .logo { --h:150; display:inline-grid; place-items:center; width:40px; height:40px; border-radius:10px; font-weight:700; font-size:16px; flex:none;
-  background:hsl(var(--h) 55% 93%); color:hsl(var(--h) 45% 30%); border:1px solid hsl(var(--h) 40% 85%); }
+  background:light-dark(hsl(var(--h) 55% 93%), hsl(var(--h) 30% 18%)); color:light-dark(hsl(var(--h) 45% 30%), hsl(var(--h) 60% 78%));
+  border:1px solid light-dark(hsl(var(--h) 40% 85%), hsl(var(--h) 25% 26%)); }
 .logo.sm { width:28px; height:28px; font-size:13px; border-radius:7px; }
 .logo.img { background:#fff; border-color:var(--line); padding:5px; overflow:hidden; } .logo.sm.img { padding:3px; } .logo img { width:100%; height:100%; object-fit:contain; border-radius:4px; }
-@media (prefers-color-scheme: dark) { .logo { background:hsl(var(--h) 30% 18%); color:hsl(var(--h) 60% 78%); border-color:hsl(var(--h) 25% 26%); } }
 .job > .logo { grid-area:logo; } .job-main { grid-area:main; min-width:0; } .job > .side { grid-area:side; } .job > .actions { grid-area:actions; align-self:start; }
 .job-title { font-weight:600; font-size:15px; text-decoration:none; overflow-wrap:anywhere; } a.job-title:hover { text-decoration:underline; color:var(--accent); }
 .meta { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; margin-top:2px; color:var(--soft); font-size:13px; }
@@ -152,8 +157,8 @@ dialog { border:1px solid var(--line); border-radius:14px; background:var(--pane
 dialog form { display:grid; gap:14px; } dialog h2 { font-size:18px; } dialog label { display:grid; gap:6px; font-weight:500; } .row { display:flex; gap:8px; justify-content:flex-end; } #addError:empty { display:none; }
 
 @media (max-width:900px) {
-  .bar-top { display:grid; grid-template-columns:1fr auto auto; grid-template-areas:"brand add fetch" "tabs tabs tabs"; height:auto; gap:8px; padding:10px 14px 0; }
-  .brand { grid-area:brand; } #add { grid-area:add; } #fetch { grid-area:fetch; } .bar-top .grow, #fetched { display:none; }
+  .bar-top { display:grid; grid-template-columns:1fr auto auto auto; grid-template-areas:"brand theme add fetch" "tabs tabs tabs tabs"; height:auto; gap:8px; padding:10px 14px 0; }
+  .brand { grid-area:brand; } #theme { grid-area:theme; } #add { grid-area:add; } #fetch { grid-area:fetch; } .bar-top .grow, #fetched { display:none; }
   nav { grid-area:tabs; overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:0 8px; height:42px; }
   main { grid-template-columns:minmax(0,1fr); padding:12px 12px 96px; gap:12px; }
   #filterToggle { display:flex; width:100%; min-height:42px; } main:not(.filtering) aside { display:none; } aside { position:static; max-height:none; }
@@ -173,6 +178,7 @@ dialog form { display:grid; gap:14px; } dialog h2 { font-size:18px; } dialog lab
     <nav id="tabs" aria-label="Views"></nav>
     <span class="grow"></span>
     <span class="soft" id="fetched" role="status"></span>
+    <button id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
     <button id="add"><span>+ Add<span class="long"> a job</span> link</span></button>
     <button id="fetch" class="primary">Fetch now</button>
   </div>
@@ -833,6 +839,17 @@ document.addEventListener("keydown", event => {
   }
 });
 $("filterToggle").onclick = event => { event.target.ariaExpanded = String($("main").classList.toggle("filtering")); };
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => (document.documentElement.dataset.theme || (systemDark.matches ? "dark" : "light")) === "dark";
+function labelTheme() { $("theme").title = $("theme").ariaLabel = isDark() ? "Switch to light mode" : "Switch to dark mode"; }
+$("theme").onclick = () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch {}  // private windows may refuse; the switch still works until reload
+  labelTheme();
+};
+systemDark.addEventListener("change", labelTheme);
+labelTheme();
 $("add").onclick = () => { $("addError").textContent = ""; $("addDialog").showModal(); };
 $("addCancel").onclick = () => $("addDialog").close();
 $("addForm").onsubmit = async event => {
