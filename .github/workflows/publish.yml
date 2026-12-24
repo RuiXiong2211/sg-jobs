@@ -4,7 +4,7 @@ name: Publish site
 
 on:
   schedule:
-    - cron: "0 1 * * *"  # 9am in Singapore; GitHub can start it late
+    - cron: "37 0 * * *"  # 8:37am in Singapore; off the hour, when GitHub is less busy, but it can still start late
   workflow_dispatch:
 
 permissions:

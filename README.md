@@ -71,7 +71,7 @@ For search engines, the build adds a description, the latest jobs as plain HTML,
 
 `uv run publish.py` builds the site and pushes it to the `gh-pages` branch, which GitHub Pages serves. To count visits with [GoatCounter](https://www.goatcounter.com/), set `"goatcounter"` in `profile.local.json` to your site code. To publish to another repo's `main` branch instead, set `"publish_repo"` in `profile.local.json` to its address. The branch is replaced each time. To publish after every scheduled fetch, add `"publish_site": true` to `profile.local.json`. Results are logged in `data/publish.log`.
 
-GitHub can publish too: `.github/workflows/publish.yml` fetches and publishes at 9am Singapore time. It needs two repository secrets: `DEPLOY_KEY`, a private SSH key whose public half is a deploy key with write access on the site's repo, and `SITE_PROFILE`, JSON with `site_url`, `publish_repo` (the SSH address) and optionally `goatcounter`. Some sites give GitHub's servers less than they give a home computer, so set `"publish_site": "evening"` to have your 9pm fetch publish its fuller list over GitHub's.
+GitHub can publish too: `.github/workflows/publish.yml` fetches and publishes at 8:37am Singapore time. It needs two repository secrets: `DEPLOY_KEY`, a private SSH key whose public half is a deploy key with write access on the site's repo, and `SITE_PROFILE`, JSON with `site_url`, `publish_repo` (the SSH address) and optionally `goatcounter`. Some sites give GitHub's servers less than they give a home computer, so set `"publish_site": "evening"` to have your 9pm fetch publish its fuller list over GitHub's.
 
 ## Development
 
